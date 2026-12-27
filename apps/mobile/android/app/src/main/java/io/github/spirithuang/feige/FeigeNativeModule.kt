@@ -1,8 +1,12 @@
 package io.github.spirithuang.feige
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
 import android.system.Os
 import android.system.OsConstants
 import android.util.Base64
@@ -11,6 +15,9 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.UiThreadUtil
+import com.facebook.react.jstasks.HeadlessJsTaskConfig
+import com.facebook.react.jstasks.HeadlessJsTaskContext
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import java.io.File
 import java.io.RandomAccessFile
@@ -60,6 +67,7 @@ class FeigeNativeModule(reactContext: ReactApplicationContext) : ReactContextBas
   private val handleSeq = AtomicInteger(1)
   private var multicastLock: WifiManager.MulticastLock? = null
   private var multicastRefs = 0
+  private var headlessTaskId: Int? = null
 
   @Synchronized
   private fun acquireMulticastLock() {
@@ -645,4 +653,143 @@ class FeigeNativeModule(reactContext: ReactApplicationContext) : ReactContextBas
     promise.resolve(true)
   }
 
+  private fun startHeadlessTask() {
+    if (headlessTaskId != null) return
+    val taskContext = HeadlessJsTaskContext.getInstance(reactApplicationContext)
+    headlessTaskId = taskContext.startTask(
+      HeadlessJsTaskConfig("FeigeBackground", Arguments.createMap(), 0, true)
+    )
+  }
+
+  private fun stopHeadlessTask() {
+    val id = headlessTaskId ?: return
+    headlessTaskId = null
+    try {
+      HeadlessJsTaskContext.getInstance(reactApplicationContext).finishTask(id)
+    } catch (_: Throwable) {
+      // ignore
+    }
+  }
+
+  @ReactMethod
+  fun startBackgroundService(promise: Promise) {
+    try {
+      val context = reactApplicationContext.applicationContext
+      val intent = Intent(context, FeigeBackgroundService::class.java)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        context.startForegroundService(intent)
+      } else {
+        context.startService(intent)
+      }
+      FeigeBackgroundService.onDestroyHook = {
+        UiThreadUtil.runOnUiThread { stopHeadlessTask() }
+      }
+      UiThreadUtil.runOnUiThread {
+        try {
+          startHeadlessTask()
+          promise.resolve(true)
+        } catch (error: Throwable) {
+          FeigeBackgroundService.onDestroyHook = null
+          context.stopService(intent)
+          promise.reject("E_BG_TASK", error.message ?: "Unable to start background task", error)
+        }
+      }
+    } catch (error: Throwable) {
+      promise.reject("E_BG_START", error.message ?: "Unable to start background service", error)
+    }
+  }
+
+  @ReactMethod
+  fun stopBackgroundService(promise: Promise) {
+    try {
+      val context = reactApplicationContext.applicationContext
+      context.stopService(Intent(context, FeigeBackgroundService::class.java))
+      UiThreadUtil.runOnUiThread {
+        FeigeBackgroundService.onDestroyHook = null
+        stopHeadlessTask()
+        promise.resolve(true)
+      }
+    } catch (error: Throwable) {
+      promise.reject("E_BG_STOP", error.message ?: "Unable to stop background service", error)
+    }
+  }
+
+  @ReactMethod
+  fun notifyMessage(peerKey: String, title: String, body: String, promise: Promise) {
+    try {
+      FeigeNotifications.notifyMessage(reactApplicationContext, peerKey, title, body)
+      promise.resolve(true)
+    } catch (error: Throwable) {
+      promise.reject("E_NOTIFY", error.message ?: "Unable to post notification", error)
+    }
+  }
+
+  @ReactMethod
+  fun notifyTransfer(peerKey: String, transferId: String, title: String, body: String, promise: Promise) {
+    try {
+      FeigeNotifications.notifyTransfer(reactApplicationContext, peerKey, transferId, title, body)
+      promise.resolve(true)
+    } catch (error: Throwable) {
+      promise.reject("E_NOTIFY", error.message ?: "Unable to post notification", error)
+    }
+  }
+
+  @ReactMethod
+  fun cancelNotification(peerKey: String, promise: Promise) {
+    try {
+      FeigeNotifications.cancelPeerMessages(reactApplicationContext, peerKey)
+      promise.resolve(true)
+    } catch (error: Throwable) {
+      promise.reject("E_NOTIFY", error.message ?: "Unable to cancel notification", error)
+    }
+  }
+
+  @ReactMethod
+  fun isIgnoringBatteryOptimizations(promise: Promise) {
+    try {
+      val power = reactApplicationContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
+      val ignoring = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && power != null) {
+        power.isIgnoringBatteryOptimizations(reactApplicationContext.packageName)
+      } else {
+        true
+      }
+      promise.resolve(ignoring)
+    } catch (error: Throwable) {
+      promise.resolve(false)
+    }
+  }
+
+  @ReactMethod
+  fun requestIgnoreBatteryOptimizations(promise: Promise) {
+    try {
+      val context = reactApplicationContext
+      val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && power != null
+        && power.isIgnoringBatteryOptimizations(context.packageName)) {
+        promise.resolve(true)
+        return
+      }
+      val intent = Intent(
+        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+        Uri.parse("package:${context.packageName}")
+      )
+      val activity = currentActivity
+      if (activity != null) {
+        activity.startActivity(intent)
+      } else {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+      }
+      promise.resolve(true)
+    } catch (error: Throwable) {
+      try {
+        val fallback = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+        fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        reactApplicationContext.startActivity(fallback)
+        promise.resolve(true)
+      } catch (fallbackError: Throwable) {
+        promise.reject("E_BATTERY", error.message ?: "Unable to open battery settings", error)
+      }
+    }
+  }
 }

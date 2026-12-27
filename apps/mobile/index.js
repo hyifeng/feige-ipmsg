@@ -3,6 +3,9 @@ const { Buffer } = require('buffer');
 
 if (!global.Buffer) global.Buffer = Buffer;
 
+const { AppRegistry } = require('react-native');
+AppRegistry.registerHeadlessTask('FeigeBackground', () => () => new Promise(() => {}));
+
 try {
   const { registerRootComponent } = require('expo');
   const AppModule = require('./App');

@@ -27,6 +27,7 @@ import {
   registerMobilePlatform,
   files,
   getCachedNetwork,
+  FeigeNative,
 } from '../platform';
 
 const THEME_HINT_KEY = 'feige:theme-mode';
@@ -128,6 +129,7 @@ export class MobileController extends Emitter {
     this.activePeer = null;
     this.historyPeers = [];
     this.networkTimer = null;
+    this.backgroundStarted = false;
     this.peerConfirmedSessions = new Set();
     this.state = {
       phase: 'boot',
@@ -242,7 +244,37 @@ export class MobileController extends Emitter {
     this._set({ phase: 'ready' });
     this._startNetworkWatcher();
     this._bindAppState();
+    this._startBackgroundService();
     return this.state;
+  }
+
+  _startBackgroundService() {
+    if (this.backgroundStarted) return;
+    this.backgroundStarted = true;
+    Promise.resolve(FeigeNative.startBackgroundService()).catch(() => {
+      this.backgroundStarted = false;
+    });
+  }
+
+  _isAppBackground() {
+    return AppState.currentState !== 'active';
+  }
+
+  _notificationName(peerKey, fallback) {
+    const peer = this.node ? this.node.peers.get(peerKey) : null;
+    const payload = {
+      ...(peer || {}),
+      key: peerKey,
+      user: (peer && peer.user) || fallback || '',
+    };
+    return this._decorate(payload).label || fallback || '未知联系人';
+  }
+
+  _notifyIncomingMessage(message) {
+    if (!message || message.direction !== 'in' || !this._isAppBackground()) return;
+    const body = String(previewOf(message) || '收到新消息').slice(0, 240);
+    const title = this._notificationName(message.peerKey, message.peerName);
+    FeigeNative.notifyMessage(message.peerKey, title, body).catch(() => {});
   }
 
   _selfInfo() {
@@ -313,6 +345,15 @@ export class MobileController extends Emitter {
       const offers = [...this.state.offers.filter((item) => item.id !== offer.id), offer];
       this._set({ offers, unread, transfers: this.node ? this.node.getTransfers() : [] });
       this._recomputePeers();
+      if (!(this.settings && this.settings.autoAccept) && this._isAppBackground()) {
+        const title = this._notificationName(offer.peerKey, offer.peerName);
+        const name = offer.rootName || (offer.isFolder ? '文件夹' : '文件');
+        FeigeNative.notifyMessage(
+          offer.peerKey,
+          title,
+          `发来${offer.isFolder ? '文件夹' : '文件'}：${name}`
+        ).catch(() => {});
+      }
     });
     node.on('offer-closed', async (info) => {
       await this._patchMessage(info.peerKey, `offer:${info.id}`, {
@@ -331,6 +372,20 @@ export class MobileController extends Emitter {
         offers: this.state.offers.filter((item) => item.id !== info.id),
         transfers: this.node ? this.node.getTransfers() : [],
       });
+      if (info && !info.image && this._isAppBackground()) {
+        const record = this.node
+          ? this.node.getTransfers().find((item) => item.id === info.id)
+          : null;
+        const incoming = info.direction === 'in';
+        const name = (record && record.rootName) || (record && record.isFolder ? '文件夹' : '文件');
+        const label = this._notificationName(info.peerKey, info.peerName);
+        FeigeNative.notifyTransfer(
+          info.peerKey || '',
+          info.id || '',
+          incoming ? '文件接收完成' : '文件发送完成',
+          incoming ? `${label} 发来的「${name}」已保存` : `「${name}」已发送给 ${label}`
+        ).catch(() => {});
+      }
     });
     node.on('transfer-closed', (info) => {
       this._set({
@@ -343,6 +398,19 @@ export class MobileController extends Emitter {
         lastError: info.message || '传输失败',
         transfers: this.node ? this.node.getTransfers() : [],
       });
+      if (!this._isAppBackground()) return;
+      const record = this.node && info && info.id
+        ? this.node.getTransfers().find((item) => item.id === info.id)
+        : null;
+      if (record && record.image) return;
+      const peerKey = (record && record.peerKey) || '';
+      const label = this._notificationName(peerKey, record && record.peerName);
+      FeigeNative.notifyTransfer(
+        peerKey,
+        (info && info.id) || '',
+        '文件传输失败',
+        (info && info.message) || `${label} 的传输失败`
+      ).catch(() => {});
     });
     node.on('secure-pending', (info) => this._refreshSecure(info));
     node.on('secure-sas', (info) => {
@@ -436,6 +504,7 @@ export class MobileController extends Emitter {
     const peer = this.node ? this.node.peers.get(peerKey) : null;
     const existing = this.state.messages[peerKey] || [];
     const index = existing.findIndex((item) => item.id === message.id);
+    const isNew = index < 0;
     let nextMessages;
     if (index >= 0) {
       nextMessages = existing.slice();
@@ -456,6 +525,7 @@ export class MobileController extends Emitter {
       this.history.append(message, peer).catch(() => {});
     }
     this._recomputePeers();
+    if (isNew) this._notifyIncomingMessage(message);
   }
 
   _appendMessage(message, peer = null) {
@@ -628,6 +698,7 @@ export class MobileController extends Emitter {
     }
     this._set(patch);
     this._recomputePeers();
+    FeigeNative.cancelNotification(peerKey).catch(() => {});
   }
 
   closeChat() {
@@ -894,6 +965,8 @@ export class MobileController extends Emitter {
   async shutdown() {
     if (this.networkTimer) clearInterval(this.networkTimer);
     this.networkTimer = null;
+    this.backgroundStarted = false;
+    FeigeNative.stopBackgroundService().catch(() => {});
     if (this.history) await this.history.flush().catch(() => {});
     if (this.contacts) await this.contacts.flush().catch(() => {});
     if (this.pairings) await this.pairings.flush().catch(() => {});

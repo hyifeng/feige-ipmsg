@@ -45,4 +45,31 @@ export const FeigeNative = {
   endTcp: (connectionId) => Native.endTcp(connectionId),
   destroyTcp: (connectionId) => Native.destroyTcp(connectionId),
   pauseTcp: (connectionId, paused) => Native.pauseTcp(connectionId, paused),
+  startBackgroundService: () => (
+    Native.startBackgroundService ? Native.startBackgroundService() : Promise.resolve(false)
+  ),
+  stopBackgroundService: () => (
+    Native.stopBackgroundService ? Native.stopBackgroundService() : Promise.resolve(false)
+  ),
+  notifyMessage: (peerKey, title, body) => (
+    Native.notifyMessage ? Native.notifyMessage(peerKey, title, body) : Promise.resolve(false)
+  ),
+  notifyTransfer: (peerKey, transferId, title, body) => (
+    Native.notifyTransfer
+      ? Native.notifyTransfer(peerKey, transferId, title, body)
+      : Promise.resolve(false)
+  ),
+  cancelNotification: (peerKey) => (
+    Native.cancelNotification ? Native.cancelNotification(peerKey) : Promise.resolve(false)
+  ),
+  isIgnoringBatteryOptimizations: () => (
+    Native.isIgnoringBatteryOptimizations
+      ? Native.isIgnoringBatteryOptimizations()
+      : Promise.resolve(true)
+  ),
+  requestIgnoreBatteryOptimizations: () => (
+    Native.requestIgnoreBatteryOptimizations
+      ? Native.requestIgnoreBatteryOptimizations()
+      : Promise.resolve(false)
+  ),
 };

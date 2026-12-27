@@ -1,11 +1,13 @@
 // @ts-nocheck
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Animated, BackHandler, Easing, Keyboard, StatusBar, StyleSheet,
-  Text, TouchableOpacity, View, useColorScheme, useWindowDimensions,
+  ActivityIndicator, Alert, Animated, BackHandler, Easing, Keyboard, Linking,
+  PermissionsAndroid, Platform, StatusBar, StyleSheet, Text, TouchableOpacity, View,
+  useColorScheme, useWindowDimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { controller } from './src/controller/controller';
+import { FeigeNative } from './src/platform/native';
 import { BrandMark } from './src/ui/BrandMark';
 import { Icon } from './src/ui/Icon';
 import { ThemeContext, fonts, resolveTheme } from './src/ui/theme';
@@ -16,6 +18,8 @@ import { TransfersScreen } from './src/ui/TransfersScreen';
 import { ChatScreen } from './src/ui/ChatScreen';
 import { SettingsScreen } from './src/ui/SettingsScreen';
 import { VerifyModal } from './src/ui/VerifyModal';
+
+const BG_PROMPT_KEY = 'feige:bg-battery-prompted';
 
 function LoadingScreen({ theme }) {
   const c = theme.colors;
@@ -41,9 +45,13 @@ export default function App() {
   const transfersAnim = useRef(new Animated.Value(0)).current;
   const settingsAnim = useRef(new Animated.Value(0)).current;
   const backActionRef = useRef(() => false);
+  const phaseRef = useRef(snapshot.phase);
+  const pendingChatRef = useRef(null);
+  const bgSetupRef = useRef(false);
   const systemScheme = useColorScheme();
   const { width: windowWidth } = useWindowDimensions();
   const activePeer = snapshot.activePeer;
+  phaseRef.current = snapshot.phase;
 
   useEffect(() => {
     const unsubscribe = controller.subscribe(setSnapshot);
@@ -55,6 +63,91 @@ export default function App() {
       .catch(() => {});
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    if (snapshot.phase !== 'ready' || bgSetupRef.current) return;
+    bgSetupRef.current = true;
+    let cancelled = false;
+    (async () => {
+      if (Platform.OS === 'android' && Number(Platform.Version) >= 33) {
+        try {
+          const permission = PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS;
+          if (permission) {
+            const granted = await PermissionsAndroid.check(permission);
+            if (!granted && !cancelled) {
+              const result = await PermissionsAndroid.request(permission, {
+                title: '开启消息通知',
+                message: '允许飞鸽在后台收到新消息和文件时提醒你。',
+                buttonPositive: '允许',
+                buttonNegative: '暂不',
+              });
+              if (result === PermissionsAndroid.RESULTS.GRANTED) {
+                FeigeNative.startBackgroundService().catch(() => {});
+              }
+            }
+          }
+        } catch {
+          /* ignore */
+        }
+      }
+      if (cancelled) return;
+      try {
+        const ignoring = await FeigeNative.isIgnoringBatteryOptimizations();
+        if (cancelled || ignoring) return;
+        const prompted = await AsyncStorage.getItem(BG_PROMPT_KEY);
+        if (prompted === '1') return;
+        await AsyncStorage.setItem(BG_PROMPT_KEY, '1').catch(() => {});
+        Alert.alert(
+          '保持后台收发',
+          '允许飞鸽忽略电池优化后，锁屏和长时间待机时也能尽量保持消息接收与文件传输。',
+          [
+            { text: '暂不', style: 'cancel' },
+            {
+              text: '去设置',
+              onPress: () => {
+                FeigeNative.requestIgnoreBatteryOptimizations().catch(() => {});
+              },
+            },
+          ]
+        );
+      } catch {
+        /* ignore */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [snapshot.phase]);
+
+  useEffect(() => {
+    const openFromUrl = (url) => {
+      if (!url) return;
+      const prefix = 'feige://chat/';
+      if (!url.startsWith(prefix)) return;
+      let peerKey = '';
+      try {
+        peerKey = decodeURIComponent(url.slice(prefix.length).split('?')[0]);
+      } catch {
+        return;
+      }
+      if (!peerKey) return;
+      if (phaseRef.current === 'ready') {
+        controller.openChat(peerKey).catch(() => {});
+      } else {
+        pendingChatRef.current = peerKey;
+      }
+    };
+    Linking.getInitialURL().then(openFromUrl).catch(() => {});
+    const subscription = Linking.addEventListener('url', (event) => openFromUrl(event.url));
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    if (snapshot.phase !== 'ready' || !pendingChatRef.current) return;
+    const peerKey = pendingChatRef.current;
+    pendingChatRef.current = null;
+    controller.openChat(peerKey).catch(() => {});
+  }, [snapshot.phase]);
 
   useEffect(() => {
     const value = snapshot.settings && snapshot.settings.themeMode;
