@@ -7,7 +7,7 @@ const fsp = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 
-const { FeigeNode } = require('../src/main/network');
+const { FeigeNode } = require('../apps/desktop/src/main/network');
 const {
   APP_TAG,
   CMD,
@@ -18,8 +18,8 @@ const {
   encodePacket,
   encodeBody,
   makeCommand,
-} = require('../src/shared/protocol');
-const { SecureManager, createMemoryStore } = require('../src/main/secure');
+} = require('@feige/protocol');
+const { SecureManager, createMemoryStore } = require('../apps/desktop/src/main/secure');
 
 const DISCOVERY = 25350;
 const PORT_A = 25351;

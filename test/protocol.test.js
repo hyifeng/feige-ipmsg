@@ -20,7 +20,7 @@ const {
   createIdentity,
   signPayload,
   verifyPayload,
-} = require('../src/shared/protocol');
+} = require('@feige/protocol');
 
 function expectNoThrow(fn) {
   assert.doesNotThrow(fn);
@@ -115,7 +115,7 @@ assert.equal(verifyPayload(offer.id, offerPayload, offer.sig), true);
 assert.equal(verifyPayload(offer.id, { ...offerPayload, totalBytes: 999 }, offer.sig), false);
 
 // 5. UDP 损坏包进入节点入口也不应影响节点状态
-const { FeigeNode } = require('../src/main/network');
+const { FeigeNode } = require('../apps/desktop/src/main/network');
 const node = new FeigeNode({ port: 25361, discoveryPort: 25360, identityKey: createIdentity() });
 const rinfo = { address: '203.0.113.9', port: 25361 };
 const before = node.peers.size;

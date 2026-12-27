@@ -2,7 +2,7 @@
 
 **飞鸽传书 / IP Messenger 的现代开源实现。** 打开就能发现同一网段的同事，直接聊天、发图片、传文件和整个文件夹。无需注册账号，不经过云盘，聊天、图片和文件全程端到端加密。
 
-当前版本：`2.1.1` · 平台：Linux / Windows · 许可证：MIT
+当前版本：`2.1.1` · 平台：Linux / Windows / Android · 许可证：MIT
 
 | 深色主题 | 浅色主题 |
 |:---:|:---:|
@@ -173,7 +173,7 @@
 
 ### 本地资料加密
 
-首次启动时设置的本地密码不会被保存。它通过 `scrypt` 派生一把密钥，用这把密钥包裹一个随机生成的数据密钥；本机资料再用数据密钥通过 AES-256-GCM 加密。
+首次启动时设置的本地密码不会被保存。桌面端通过 `scrypt` 派生密钥，Android 端通过系统原生 `PBKDF2-HMAC-SHA256` 派生密钥，再用派生密钥包裹一个随机生成的数据密钥；本机资料再用数据密钥通过 AES-256-GCM 加密。
 
 - 加密范围包括：设置、身份私钥、联系人别名、认证关系和聊天记录。
 - 修改本地密码只会重新包裹数据密钥，不会重新加密所有聊天记录。
@@ -247,6 +247,56 @@
 - 部分企业网络或严格防火墙环境可能无法建立直连，此时需要网络管理员协助。
 
 ---
+
+## Android 手机版
+
+仓库内置 Android 客户端（`apps/mobile`），与桌面端共用 `packages/protocol` 和 `packages/core` 的协议与加密逻辑，可以直接发现桌面端并互传文字、图片和文件。
+
+### 构建
+
+需要 Node.js 22+、JDK 17（需要完整 JDK，包含 `jlink`）和 Android SDK（compileSdk / targetSdk 34）。
+
+```bash
+npm install
+# Debug APK（连接 Metro）
+cd apps/mobile/android && ./gradlew assembleDebug
+# 或：npm run mobile:build（需要设置 JAVA_HOME 与 ANDROID_HOME）
+
+# 独立 Release APK（内置 JS bundle，可直接安装）
+cd apps/mobile/android && ./gradlew assembleRelease
+# 或：npm run mobile:release
+```
+
+APK 输出位置：
+
+- Debug：`apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`
+- Release：`apps/mobile/android/app/build/outputs/apk/release/app-release.apk`
+
+> 仓库已提交 `apps/mobile/android` 原生工程，并包含用于 UDP/TCP 与文件读写的 `FeigeNative` Android 模块。当前 Release 构建默认使用模板的调试签名，仅适合本地测试或内部分发；正式发布前请替换为自己的签名密钥。若重新执行 `expo prebuild`，需要重新确认 `MainApplication.kt`、`AndroidManifest.xml`、`gradle.properties` 与 `res/values/colors.xml` 中的自定义配置是否保留。
+
+### 手机端使用说明
+
+- 首次打开需要设置本地密码（至少 6 位），用于加密身份私钥、联系人、认证关系和聊天记录。
+- 与桌面端一样，首次通信会自动建立临时加密会话；点击“认证身份”并核对 6 位安全码后才会保存长期认证密钥。
+- 界面支持跟随系统、浅色、深色三种外观模式，可在“设置 → 外观主题”中即时切换；锁屏也会沿用上次的主题。
+- 底部导航分为“消息 / 传输 / 设置”，传输中心可查看进行中的传输与最近记录。
+- 系统返回键会先关闭弹层与聊天，再返回上一级页面；在首页再次按返回键会退到后台。
+- 手机与桌面在同一 Wi-Fi 下可自动发现；跨网段可在设置中填写 Hub 与 STUN 地址。
+- 手机端主要在前台工作。切到后台后，Android 可能挂起 UDP 广播、TCP 监听和文件传输，请保持应用在前台完成传输。
+- 手机系统时间偏差过大会导致签名校验失败，请保持自动时间同步。
+
+### 项目结构
+
+| 目录 | 说明 |
+| --- | --- |
+| `apps/desktop` | Electron 桌面端（主进程、渲染进程、桌面适配器） |
+| `apps/hub` | 原 Hub + STUN 服务器 |
+| `apps/mobile` | Android React Native 客户端 |
+| `packages/protocol` | 协议编解码、身份签名与跨平台密码学原语 |
+| `packages/core` | 平台无关的发现、加密会话、消息与文件传输核心 |
+| `packages/i18n` | 共享文案 |
+
+跨平台核心通过平台适配器注入能力：桌面端使用 Node `dgram`/`net`/`werift`/`node:crypto`，Android 端使用原生 UDP/TCP 模块、`react-native-webrtc` 与 `@noble/*`。
 
 ## 设置
 
@@ -323,7 +373,8 @@
 
 - 只支持一对一，没有群聊、频道或广播消息。
 - 不支持离线消息：对方离线时无法发送。
-- 官方构建面向 Linux x64 和 Windows x64，没有移动端或 macOS 安装包。
+- 官方构建面向 Linux x64、Windows x64 和 Android，暂无 iOS 与 macOS 安装包。
+- Android 端受系统后台限制，主要在前台保持在线；应用退到后台后不会持续进行局域网发现和文件传输。
 - 跨网段需要 Hub；部分企业网络或严格防火墙环境可能无法直连。
 - 图片原图上限 20 MB；单次传输最多 200,000 个条目。
 - 局域网发现会暴露昵称、主机名、IP 和端口等元数据。

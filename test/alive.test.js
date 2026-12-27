@@ -10,10 +10,10 @@ const {
   signPayload,
   encodePacket,
   encodeBody,
-} = require('../src/shared/protocol');
-const { AliveSession } = require('../src/main/network/discovery/alive');
-const { EntryDiscovery } = require('../src/main/network/discovery/entry-discovery');
-const { ReplayGuard } = require('../src/main/network/replay');
+} = require('@feige/protocol');
+const { AliveSession } = require('../packages/core/src/network/discovery/alive');
+const { EntryDiscovery } = require('../packages/core/src/network/discovery/entry-discovery');
+const { ReplayGuard } = require('../packages/core/src/network/replay');
 
 function makePacket(command, message = '') {
   return {
@@ -104,7 +104,7 @@ async function main() {
   discovery.started = true;
   discovery.heartbeat();
   const alivePacket = unicastPackets.at(-1);
-  const parsedAlivePacket = require('../src/shared/protocol').parsePacket(Buffer.from(alivePacket));
+  const parsedAlivePacket = require('@feige/protocol').parsePacket(Buffer.from(alivePacket));
   assert.equal(parsedAlivePacket.base, CMD.BR_ALIVE);
   assert.ok(parsedAlivePacket.message.length <= 110, `ALIVE body 应该很小，实际 ${parsedAlivePacket.message.length}`);
   assert.ok(alivePacket.length <= 160, `ALIVE 总包应该很小，实际 ${alivePacket.length}`);
@@ -147,7 +147,7 @@ async function main() {
 
   // 5. 手动刷新必须重新发送完整 BR_ENTRY
   discovery.refresh();
-  const refreshPacket = require('../src/shared/protocol').parsePacket(Buffer.from(channelPackets.at(-1)));
+  const refreshPacket = require('@feige/protocol').parsePacket(Buffer.from(channelPackets.at(-1)));
   assert.equal(refreshPacket.base, CMD.BR_ENTRY);
 
   // 6. 改名走 BR_UPDATE 单播，不走广播
@@ -156,7 +156,7 @@ async function main() {
   discovery.updateProfile();
   assert.equal(channelPackets.length, broadcastBeforeUpdate, '改名不应产生广播');
   assert.equal(unicastPackets.length, unicastBeforeUpdate + 1, '改名应单播给已知 peer');
-  const updatePacket = require('../src/shared/protocol').parsePacket(Buffer.from(unicastPackets.at(-1)));
+  const updatePacket = require('@feige/protocol').parsePacket(Buffer.from(unicastPackets.at(-1)));
   assert.equal(updatePacket.base, CMD.BR_UPDATE);
 
   // 收到 BR_UPDATE 只更新资料，不回 ANSENTRY

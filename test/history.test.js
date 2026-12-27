@@ -5,7 +5,7 @@ const fsp = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 
-const { HistoryStore } = require('../src/main/history');
+const { HistoryStore } = require('../apps/desktop/src/main/history');
 
 async function main() {
   const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'feige-history-'));

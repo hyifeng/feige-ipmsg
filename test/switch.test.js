@@ -6,10 +6,10 @@
 
 const assert = require('node:assert');
 
-const { FeigeNode } = require('../src/main/network');
-const { createHubServer } = require('../server/src/hub');
-const { createIdentity } = require('../src/shared/protocol');
-const { createMemoryStore } = require('../src/main/secure');
+const { FeigeNode } = require('../apps/desktop/src/main/network');
+const { createHubServer } = require('../apps/hub/src/hub');
+const { createIdentity } = require('@feige/protocol');
+const { createMemoryStore } = require('../apps/desktop/src/main/secure');
 
 const HUB_PORT = 28993;
 const STUN_PORT = 28994;

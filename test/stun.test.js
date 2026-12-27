@@ -3,7 +3,7 @@
 const assert = require('node:assert');
 const dgram = require('node:dgram');
 
-const { StunServer } = require('../server/src/stun');
+const { StunServer } = require('../apps/hub/src/stun');
 
 const PORT = 25781;
 

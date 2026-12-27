@@ -16,9 +16,9 @@ const {
   encodePacket,
   encodeBody,
   makeCommand,
-} = require('../src/shared/protocol');
-const { ReplayGuard } = require('../src/main/network/replay');
-const { FeigeNode } = require('../src/main/network');
+} = require('@feige/protocol');
+const { ReplayGuard } = require('../packages/core/src/network/replay');
+const { FeigeNode } = require('../apps/desktop/src/main/network');
 
 function unsigned(ext) {
   const { sig, ...rest } = ext;

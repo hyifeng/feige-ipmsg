@@ -11,9 +11,9 @@ const fsp = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 
-const { FeigeNode } = require('../src/main/network');
-const { createHubServer } = require('../server/src/hub');
-const { createIdentity } = require('../src/shared/protocol');
+const { FeigeNode } = require('../apps/desktop/src/main/network');
+const { createHubServer } = require('../apps/hub/src/hub');
+const { createIdentity } = require('@feige/protocol');
 
 const HUB_PORT = 26987;
 const STUN_PORT = 26980;

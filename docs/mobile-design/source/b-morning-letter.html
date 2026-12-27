@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>飞鸽 Mobile · Direction B 晨笺</title>
+<style>
+  :root {
+    --paper: #f8f4eb;
+    --paper-2: #f1ebde;
+    --card: #fffdf8;
+    --ink: #1d2b28;
+    --ink-2: #43504b;
+    --muted: #737b73;
+    --faint: #9a9c91;
+    --line: #dcd3c3;
+    --line-strong: #c9bea9;
+    --jade: #0d7d6e;
+    --jade-soft: #e2f0eb;
+    --terracotta: #d95c3c;
+    --terracotta-soft: #f7e3da;
+    --gold: #b88b47;
+    --blue: #416e9f;
+    --shadow: 0 14px 34px rgba(83, 66, 40, .10);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #e8e2d5;
+    color: var(--ink);
+    font-family: "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .board {
+    width: 1600px;
+    height: 1180px;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 500px at 8% 0%, rgba(255, 251, 241, .92), transparent 68%),
+      radial-gradient(760px 520px at 94% 6%, rgba(226, 214, 193, .62), transparent 65%),
+      radial-gradient(820px 600px at 50% 110%, rgba(210, 219, 207, .55), transparent 68%),
+      #eee9dd;
+  }
+  .board::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(80, 65, 40, .032) 0 1px, transparent 1px 4px),
+      radial-gradient(rgba(92, 77, 50, .09) .7px, transparent .8px);
+    background-size: auto, 9px 9px;
+    opacity: .55;
+    pointer-events: none;
+  }
+  .board::after {
+    content: "";
+    position: absolute;
+    left: -120px;
+    bottom: -280px;
+    width: 720px;
+    height: 720px;
+    border-radius: 50%;
+    border: 1px solid rgba(13, 125, 110, .13);
+    box-shadow: 0 0 0 46px rgba(13, 125, 110, .035), 0 0 0 116px rgba(13, 125, 110, .025);
+    pointer-events: none;
+  }
+  .header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 54px 88px 0;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: 2.8px;
+    font-weight: 700;
+    color: var(--terracotta);
+    text-transform: uppercase;
+  }
+  .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--terracotta); opacity: .65; }
+  h1 {
+    margin: 12px 0 0;
+    font-family: "Noto Serif CJK SC", serif;
+    font-size: 54px;
+    font-weight: 600;
+    letter-spacing: 7px;
+    line-height: 1.1;
+    color: #182622;
+  }
+  h1 span {
+    font-family: "Noto Sans CJK SC", sans-serif;
+    font-weight: 400;
+    color: #817e72;
+    letter-spacing: 4px;
+    font-size: 22px;
+    margin-left: 18px;
+    vertical-align: 8px;
+  }
+  .subtitle {
+    margin-top: 15px;
+    max-width: 690px;
+    font-size: 14px;
+    line-height: 1.85;
+    color: #6b7068;
+    letter-spacing: .3px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 11px 18px 11px 11px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: rgba(255, 253, 247, .72);
+    box-shadow: 0 16px 34px rgba(91, 73, 44, .09);
+  }
+  .seal-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    background: #fdf9f0;
+    border: 1.5px solid var(--terracotta);
+    display: grid;
+    place-items: center;
+    position: relative;
+    box-shadow: inset 0 0 0 3px #fdf9f0, inset 0 0 0 4px rgba(217, 92, 60, .4);
+    font-family: "Noto Serif CJK SC", serif;
+    color: var(--terracotta);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .seal-logo::after {
+    content: "";
+    position: absolute;
+    right: 5px;
+    top: 5px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--jade);
+    opacity: .7;
+  }
+  .brand-name { font-family: "Noto Serif CJK SC", serif; font-size: 19px; font-weight: 600; letter-spacing: 4px; }
+  .brand-sub { margin-top: 4px; font-size: 8px; letter-spacing: 1.9px; color: var(--faint); }
+  .phones {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    gap: 54px;
+    padding: 42px 0 0;
+  }
+  .phone-wrap { width: 390px; }
+  .phone-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px 12px;
+    color: #807c71;
+    font-size: 11px;
+    letter-spacing: 1.1px;
+  }
+  .phone-caption b { color: #3a443f; font-weight: 600; letter-spacing: 1.6px; }
+  .phone-caption em { font-style: normal; color: #a19c90; font-family: "Noto Sans Mono CJK SC", monospace; font-size: 9px; }
+  .phone {
+    width: 390px;
+    height: 844px;
+    padding: 10px;
+    border-radius: 54px;
+    background: linear-gradient(145deg, #fffef9 0%, #d9d1c1 28%, #8f887a 68%, #eee8db 100%);
+    box-shadow:
+      0 44px 86px rgba(81, 65, 40, .28),
+      0 0 0 1px rgba(255,255,255,.55),
+      inset 0 0 0 1px rgba(80, 67, 46, .22);
+    position: relative;
+  }
+  .phone::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    top: 150px;
+    width: 3px;
+    height: 54px;
+    border-radius: 3px 0 0 3px;
+    background: #a8a092;
+    box-shadow: 0 76px 0 #a8a092;
+  }
+  .phone::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 196px;
+    width: 3px;
+    height: 88px;
+    border-radius: 0 3px 3px 0;
+    background: #a8a092;
+  }
+  .screen {
+    width: 370px;
+    height: 824px;
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(102, 87, 58, .025) 0 1px, transparent 1px 4px),
+      radial-gradient(rgba(102, 87, 58, .055) .6px, transparent .7px);
+    background-size: auto, 8px 8px;
+    opacity: .7;
+  }
+  .screen.lock-screen {
+    background:
+      radial-gradient(310px 240px at 78% 20%, rgba(226, 176, 132, .22), transparent 68%),
+      radial-gradient(300px 280px at 12% 56%, rgba(131, 184, 166, .19), transparent 68%),
+      linear-gradient(180deg, #faf6ee 0%, #f7f2e7 54%, #f2ebdd 100%);
+  }
+  .screen.home-screen {
+    background:
+      radial-gradient(320px 220px at 92% -4%, rgba(226, 176, 132, .18), transparent 68%),
+      radial-gradient(300px 250px at -8% 10%, rgba(131, 184, 166, .16), transparent 66%),
+      #f8f4eb;
+  }
+  .screen.chat-screen {
+    background:
+      radial-gradient(280px 220px at 6% 0%, rgba(131, 184, 166, .15), transparent 68%),
+      radial-gradient(300px 260px at 102% 30%, rgba(226, 176, 132, .15), transparent 66%),
+      #f8f4eb;
+  }
+  .statusbar {
+    position: relative;
+    z-index: 4;
+    height: 46px;
+    padding: 14px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: #22312d;
+    letter-spacing: .3px;
+  }
+  .status-icons { display: flex; align-items: center; gap: 6px; }
+  .home-indicator {
+    position: absolute;
+    z-index: 6;
+    bottom: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 124px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(32, 48, 43, .36);
+  }
+  .icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+  }
+  .icon.sm { width: 15px; height: 15px; }
+  .icon.xs { width: 12px; height: 12px; }
+  .serif { font-family: "Noto Serif CJK SC", serif; }
+
+  /* ---------- Lock ---------- */
+  .lock-content {
+    position: absolute;
+    z-index: 3;
+    inset: 46px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .lock-brand { display: flex; flex-direction: column; align-items: center; padding-top: 6px; }
+  .lock-seal {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: #fcf8ef;
+    border: 1.5px solid var(--terracotta);
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 0 3px #fcf8ef, inset 0 0 0 4px rgba(217, 92, 60, .34), 0 12px 24px rgba(150, 87, 55, .12);
+    font-family: "Noto Serif CJK SC", serif;
+    color: var(--terracotta);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+    position: relative;
+  }
+  .lock-seal::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    bottom: 5px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--jade);
+    opacity: .75;
+  }
+  .lock-title {
+    margin-top: 12px;
+    font-family: "Noto Serif CJK SC", serif;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: 10px;
+    padding-left: 10px;
+    color: #1a2926;
+  }
+  .lock-sub { margin-top: 5px; font-size: 8.5px; letter-spacing: 2.4px; color: #8b8a7e; font-weight: 600; }
+  .hero-art { position: relative; width: 344px; height: 302px; margin-top: 4px; }
+  .hero-art svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .lock-copy { text-align: center; margin-top: -24px; }
+  .lock-copy h2 {
+    margin: 0;
+    font-family: "Noto Serif CJK SC", serif;
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 1.2px;
+    color: #1e2c29;
+  }
+  .lock-copy h2 em { font-style: normal; color: var(--terracotta); }
+  .lock-copy p { margin: 8px 0 0; font-size: 10px; color: #7e8077; letter-spacing: 1px; }
+  .unlock-card {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 28px;
+    border-radius: 24px;
+    padding: 19px 18px 14px;
+    background: rgba(255, 253, 247, .92);
+    border: 1px solid var(--line);
+    box-shadow: 0 22px 46px rgba(92, 71, 40, .14), inset 0 1px 0 #fff;
+  }
+  .unlock-stamp {
+    position: absolute;
+    right: 18px;
+    top: 16px;
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(217, 92, 60, .72);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: var(--terracotta);
+    font-family: "Noto Serif CJK SC", serif;
+    font-size: 15px;
+    font-weight: 700;
+    transform: rotate(5deg);
+    opacity: .86;
+  }
+  .unlock-card h3 { margin: 0; font-family: "Noto Serif CJK SC", serif; font-size: 18px; font-weight: 600; letter-spacing: .8px; }
+  .unlock-card .hint { margin: 5px 0 13px; font-size: 10px; color: var(--muted); letter-spacing: .2px; }
+  .pass-field {
+    height: 46px;
+    border-radius: 13px;
+    padding: 0 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f6f1e6;
+    border: 1px solid #ded5c4;
+    color: var(--ink-2);
+  }
+  .pass-dots { display: flex; gap: 6px; flex: 1; align-items: center; }
+  .pass-dots i { width: 6px; height: 6px; border-radius: 50%; background: #9d9a8d; }
+  .pass-dots i:last-child { background: var(--jade); }
+  .unlock-btn {
+    margin-top: 11px;
+    height: 48px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #1a4c44, #0e7d6e);
+    color: #f8f4e9;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    letter-spacing: 1.8px;
+    box-shadow: 0 12px 24px rgba(14, 125, 110, .2), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .unlock-btn .icon { stroke-width: 2; }
+  .secure-note {
+    margin-top: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #8a8c81;
+    font-size: 9.5px;
+    letter-spacing: .4px;
+  }
+  .secure-note .icon { color: var(--jade); }
+
+  /* ---------- Home ---------- */
+  .home-top { position: relative; z-index: 3; padding: 2px 18px 0; }
+  .home-brand-row { display: flex; align-items: flex-start; justify-content: space-between; padding-top: 2px; }
+  .date-line { font-size: 8.5px; letter-spacing: 1.4px; color: #979486; font-weight: 600; }
+  .home-title {
+    margin-top: 4px;
+    font-family: "Noto Serif CJK SC", serif;
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    line-height: 1.2;
+  }
+  .home-title span { color: var(--terracotta); font-size: 12px; letter-spacing: 1px; margin-left: 6px; font-family: "Noto Sans CJK SC", sans-serif; font-weight: 600; vertical-align: 5px; }
+  .self-seal {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    border-radius: 99px;
+    background: rgba(255, 253, 247, .86);
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 18px rgba(92, 71, 40, .07);
+  }
+  .avatar-circle {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fdf9f0;
+    background: linear-gradient(145deg, #2d6d62, #12443d);
+    position: relative;
+    flex: none;
+  }
+  .avatar-circle::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3eab7e;
+    border: 2px solid #fffdf7;
+  }
+  .self-meta b { display: block; font-size: 10.5px; font-weight: 600; color: #3e4a45; }
+  .self-meta span { display: block; font-size: 7.5px; color: #9a9a8c; margin-top: 2px; font-family: "Noto Sans Mono CJK SC", monospace; }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 253, 247, .86);
+    border: 1px solid var(--line);
+    color: #53605a;
+  }
+  .greeting-row { margin-top: 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .greeting-main { font-family: "Noto Serif CJK SC", serif; font-size: 19px; font-weight: 600; letter-spacing: .4px; }
+  .greeting-sub { margin-top: 4px; font-size: 9.5px; color: var(--muted); }
+  .greeting-sub b { color: var(--jade); font-weight: 600; }
+  .radar-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 99px;
+    background: var(--jade-soft);
+    color: var(--jade);
+    font-size: 8.5px;
+    font-weight: 600;
+    border: 1px solid rgba(13, 125, 110, .15);
+  }
+  .radar-badge i { width: 5px; height: 5px; border-radius: 50%; background: var(--jade); box-shadow: 0 0 0 3px rgba(13,125,110,.13); }
+  .search-row { display: flex; gap: 9px; margin-top: 13px; }
+  .search-box {
+    flex: 1;
+    height: 43px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 13px;
+    color: #9b998c;
+    font-size: 11px;
+    background: rgba(255, 253, 247, .88);
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 18px rgba(92, 71, 40, .05);
+  }
+  .search-box .icon { color: #7e8379; }
+  .filter-btn {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 253, 247, .88);
+    border: 1px solid var(--line);
+    color: #57635d;
+    box-shadow: 0 8px 18px rgba(92, 71, 40, .05);
+  }
+  .chips { margin-top: 12px; display: flex; gap: 7px; overflow: hidden; }
+  .chip {
+    padding: 5px 11px;
+    border-radius: 99px;
+    font-size: 9.5px;
+    color: #74796f;
+    border: 1px solid #ddd4c3;
+    background: rgba(255, 253, 247, .55);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .chip.active { color: #f9f5eb; background: #1b4a43; border-color: #1b4a43; box-shadow: 0 6px 14px rgba(27, 74, 67, .16); }
+  .chip .dot { width: 5px; height: 5px; border-radius: 50%; background: #b0aa9c; }
+  .chip .dot.on { background: #399c74; }
+  .chip .dot.warn { background: var(--terracotta); }
+  .section-row { margin-top: 16px; display: flex; justify-content: space-between; align-items: baseline; }
+  .section-title { font-family: "Noto Serif CJK SC", serif; font-size: 14px; font-weight: 600; letter-spacing: 1.2px; color: #26342f; display: flex; align-items: center; gap: 7px; }
+  .section-title::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--terracotta); }
+  .section-side { font-size: 9px; color: #999788; letter-spacing: .3px; }
+  .contact-list { margin-top: 10px; display: flex; flex-direction: column; gap: 9px; }
+  .contact-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 11px 11px 12px;
+    border-radius: 18px;
+    background: rgba(255, 253, 247, .9);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 24px rgba(84, 65, 38, .07), inset 0 1px 0 #fff;
+  }
+  .contact-card.primary { border-color: #cfc1a8; box-shadow: 0 12px 28px rgba(84, 65, 38, .1), inset 0 1px 0 #fff; }
+  .contact-card.unverified { border-color: rgba(217, 92, 60, .32); background: linear-gradient(145deg, #fffdf7, #fbf1ea); }
+  .contact-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: "Noto Serif CJK SC", serif;
+    font-size: 19px;
+    font-weight: 600;
+    flex: none;
+    position: relative;
+    color: #fdf9f0;
+  }
+  .contact-avatar .status-dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2.5px solid #fffdf8;
+    background: #3ea879;
+  }
+  .av-chen { background: linear-gradient(145deg, #327568, #174840); }
+  .av-zhou { background: linear-gradient(145deg, #d78a5c, #aa5436); }
+  .av-alice { background: linear-gradient(145deg, #7d8b9f, #4e6078); }
+  .contact-body { flex: 1; min-width: 0; }
+  .contact-line1 { display: flex; align-items: center; gap: 6px; }
+  .contact-name { font-family: "Noto Serif CJK SC", serif; font-size: 14px; font-weight: 600; letter-spacing: .3px; color: #24322e; }
+  .seal {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 16px;
+    padding: 0 6px;
+    border-radius: 99px;
+    font-size: 7.5px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    color: var(--jade);
+    background: var(--jade-soft);
+    border: 1px solid rgba(13, 125, 110, .14);
+  }
+  .seal .icon { width: 8px; height: 8px; stroke-width: 2.2; }
+  .seal.warn { color: var(--terracotta); background: var(--terracotta-soft); border-color: rgba(217, 92, 60, .18); }
+  .contact-preview {
+    margin-top: 5px;
+    font-size: 10.5px;
+    color: #737b72;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .contact-meta { margin-top: 4px; font-size: 8px; color: #9b9b8d; letter-spacing: .25px; }
+  .contact-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .contact-time { font-size: 8.5px; color: #9d9b8e; font-family: "Noto Sans Mono CJK SC", monospace; }
+  .unread {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 99px;
+    display: grid;
+    place-items: center;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #fff9ef;
+    background: var(--terracotta);
+    box-shadow: 0 4px 10px rgba(217, 92, 60, .24);
+  }
+  .tabbar {
+    position: absolute;
+    z-index: 5;
+    left: 16px;
+    right: 16px;
+    bottom: 21px;
+    height: 59px;
+    border-radius: 19px;
+    background: rgba(255, 253, 247, .94);
+    border: 1px solid var(--line);
+    box-shadow: 0 16px 34px rgba(86, 66, 38, .13), inset 0 1px 0 #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 10px;
+  }
+  .tab { display: flex; align-items: center; gap: 7px; font-size: 10px; color: #96968a; padding: 8px 14px; border-radius: 12px; }
+  .tab.active { color: #1b4a43; background: #e5f0ec; border: 1px solid rgba(13, 125, 110, .12); font-weight: 600; }
+  .tab.active .icon { color: var(--jade); }
+
+  /* ---------- Chat ---------- */
+  .chat-head {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 15px 0;
+    height: 58px;
+  }
+  .chat-head .icon-btn { width: 34px; height: 34px; background: rgba(255, 253, 247, .76); }
+  .chat-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: "Noto Serif CJK SC", serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: #fdf9f0;
+    position: relative;
+    background: linear-gradient(145deg, #327568, #174840);
+  }
+  .chat-avatar::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #3ea879;
+    border: 2.5px solid #f8f4eb;
+  }
+  .chat-id { flex: 1; min-width: 0; }
+  .chat-name-row { display: flex; align-items: center; gap: 6px; }
+  .chat-name { font-family: "Noto Serif CJK SC", serif; font-size: 15px; font-weight: 600; letter-spacing: .4px; }
+  .chat-sub { margin-top: 3px; font-size: 8px; color: #959587; font-family: "Noto Sans Mono CJK SC", monospace; letter-spacing: .15px; }
+  .security-strip {
+    position: relative;
+    z-index: 4;
+    margin: 9px 14px 0;
+    height: 33px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 10px;
+    background: var(--jade-soft);
+    border: 1px solid rgba(13, 125, 110, .14);
+    color: #245c53;
+    font-size: 9.5px;
+  }
+  .security-strip .icon { color: var(--jade); }
+  .security-strip .more-link { margin-left: auto; color: #6d8c83; font-size: 9px; }
+  .messages { position: relative; z-index: 3; padding: 12px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+  .day-divider { display: flex; justify-content: center; align-items: center; gap: 9px; color: #a09d90; font-size: 8.5px; margin-bottom: 1px; }
+  .day-divider::before, .day-divider::after { content: ""; height: 1px; flex: 1; background: #ded5c4; }
+  .msg-row { display: flex; flex-direction: column; }
+  .msg-row.in { align-items: flex-start; }
+  .msg-row.out { align-items: flex-end; }
+  .bubble { max-width: 265px; padding: 10px 12px 8px; font-size: 11px; line-height: 1.6; border-radius: 17px; }
+  .bubble.in {
+    color: #33423d;
+    background: #fffdf8;
+    border: 1px solid #ded5c4;
+    border-bottom-left-radius: 6px;
+    border-top-left-radius: 17px;
+    box-shadow: 0 7px 18px rgba(87, 68, 40, .07);
+  }
+  .bubble.out {
+    color: #f8f3e7;
+    background: linear-gradient(140deg, #245e55 0%, #12453e 100%);
+    border-bottom-right-radius: 6px;
+    border-top-right-radius: 17px;
+    box-shadow: 0 10px 22px rgba(27, 74, 67, .17);
+  }
+  .msg-time { margin-top: 4px; font-size: 7.5px; color: #a09d8f; padding: 0 4px; display: flex; align-items: center; gap: 3px; }
+  .msg-time .ticks { color: var(--jade); font-size: 8px; letter-spacing: -1px; }
+  .image-card {
+    width: 224px;
+    border-radius: 15px;
+    overflow: hidden;
+    background: #fffdf8;
+    border: 1px solid #dcd2be;
+    box-shadow: 0 10px 24px rgba(84, 65, 38, .09);
+    padding: 6px 6px 0;
+  }
+  .image-art {
+    height: 113px;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(120px 80px at 22% 18%, rgba(255,255,255,.48), transparent 60%),
+      linear-gradient(135deg, #3c8f82 0%, #7eb5a7 44%, #e8b58e 100%);
+  }
+  .image-art::before {
+    content: "";
+    position: absolute;
+    left: -34px;
+    bottom: -84px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.5);
+    box-shadow: 0 0 0 22px rgba(255,255,255,.11), 0 0 0 48px rgba(255,255,255,.07);
+  }
+  .image-art .plane-mark { position: absolute; right: 28px; top: 36px; width: 66px; height: 66px; filter: drop-shadow(0 6px 10px rgba(79, 53, 29, .18)); }
+  .image-caption { padding: 8px 4px 9px; display: flex; justify-content: space-between; align-items: baseline; }
+  .image-caption b { font-family: "Noto Serif CJK SC", serif; font-size: 10px; font-weight: 600; color: #3e4a45; }
+  .image-caption span { font-size: 7.5px; color: #a19e90; font-family: "Noto Sans Mono CJK SC", monospace; }
+  .file-card {
+    width: 256px;
+    border-radius: 16px;
+    padding: 11px;
+    background: #fffdf8;
+    border: 1px solid #d9cfbb;
+    box-shadow: 0 12px 26px rgba(84, 65, 38, .1);
+  }
+  .file-head { display: flex; align-items: center; gap: 10px; }
+  .file-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    color: #fff7ec;
+    background: linear-gradient(145deg, #e27352, #c34c2f);
+    box-shadow: 0 7px 14px rgba(195, 76, 47, .17);
+  }
+  .file-info { flex: 1; min-width: 0; }
+  .file-info b { display: block; font-family: "Noto Serif CJK SC", serif; font-size: 10.5px; font-weight: 600; color: #2e3c37; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-info span { display: block; margin-top: 3px; font-size: 8px; color: #8c8f84; }
+  .file-percent { font-size: 9px; font-weight: 700; color: var(--terracotta); font-family: "Noto Sans Mono CJK SC", monospace; }
+  .progress-track { margin-top: 10px; height: 4px; border-radius: 99px; background: #eee6d7; overflow: hidden; }
+  .progress-fill { height: 100%; width: 76%; border-radius: 99px; background: linear-gradient(90deg, #d95c3c, #e5a25c); }
+  .file-foot { margin-top: 7px; display: flex; justify-content: space-between; font-size: 7.5px; color: #9a998c; }
+  .file-foot b { color: #4d5a54; font-weight: 600; }
+  .composer-wrap { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 20px; }
+  .composer {
+    height: 54px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 8px;
+    background: rgba(255, 253, 248, .95);
+    border: 1px solid #d8cebb;
+    box-shadow: 0 16px 32px rgba(84, 65, 38, .13), inset 0 1px 0 #fff;
+  }
+  .attach-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    color: #6e776f;
+    background: #f5efe3;
+    border: 1px solid #e1d8c7;
+  }
+  .input-placeholder { flex: 1; font-size: 10.5px; color: #a19f92; padding-left: 3px; }
+  .send-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: #fff8ed;
+    background: linear-gradient(145deg, #e56c4a, #cc4f31);
+    box-shadow: 0 9px 18px rgba(204, 79, 49, .22), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .send-btn .icon { transform: rotate(-18deg); stroke-width: 2; }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    position: absolute;
+    z-index: 2;
+    left: 88px;
+    right: 88px;
+    bottom: 38px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .principles { display: flex; gap: 34px; }
+  .principle .num { font-family: "Noto Sans Mono CJK SC", monospace; font-size: 9px; color: var(--terracotta); letter-spacing: 1.2px; }
+  .principle b { display: block; margin-top: 5px; font-family: "Noto Serif CJK SC", serif; font-size: 12.5px; letter-spacing: .5px; color: #34423d; font-weight: 600; }
+  .principle span { display: block; margin-top: 4px; font-size: 10px; color: #85877d; }
+  .palette { display: flex; align-items: center; gap: 14px; }
+  .swatch-group { display: flex; gap: 8px; }
+  .swatch { width: 24px; height: 24px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(50, 40, 25, .12), 0 5px 12px rgba(84, 65, 38, .12); }
+  .palette-note { font-size: 9px; color: #908e82; text-align: right; line-height: 1.7; }
+  .palette-note b { color: #45514c; font-weight: 600; letter-spacing: 1.2px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="planeInk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fdf9ef"/><stop offset="1" stop-color="#e8e0cf"/>
+    </linearGradient>
+    <linearGradient id="washOne" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d8a27b" stop-opacity=".34"/><stop offset="1" stop-color="#d8a27b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="washTwo" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6ca997" stop-opacity=".28"/><stop offset="1" stop-color="#6ca997" stop-opacity="0"/>
+    </linearGradient>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 18-6-6 6-6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19 6v5.1c0 4.5-2.9 7.9-7 9.7-4.1-1.8-7-5.2-7-9.7V6l7-2.8Z"/><path d="m9 12 2.1 2.1L15.4 10"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/><circle cx="12" cy="15.6" r="1.1"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.7 12s3.2-5.4 9.3-5.4S21.3 12 21.3 12s-3.2 5.4-9.3 5.4S2.7 12 2.7 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.3v2.1M12 18.6v2.1M3.3 12h2.1M18.6 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M20 11.4a7.7 7.7 0 0 1-8 7.4 8.4 8.4 0 0 1-3.2-.6L4 20l1.7-4.6A7.4 7.4 0 0 1 4 11.4C4 7.3 7.6 4 12 4s8 3.3 8 7.4Z"/></symbol>
+    <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M7 7h11M14.5 3.8 17.7 7l-3.2 3.2M17 17H6M9.5 20.2 6.3 17l3.2-3.2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="8.6" cy="9.4" r="1.5"/><path d="m4 17 4.6-4.2 3.5 3.1 3-2.8L20 17"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.2 13.8M21 3l-6.9 18-3.9-7.2L3 10Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="board">
+  <header class="header">
+    <div>
+      <div class="eyebrow">Direction B · Mobile Art Concept</div>
+      <h1>晨笺<span>MORNING LETTER</span></h1>
+      <div class="subtitle">以东方信笺与邮戳为灵感，用暖纸白、墨绿、朱砂与烫金构建温润而克制的视觉气质；让“飞鸽传书”从功能工具变成一封有触感的数字信件。</div>
+    </div>
+    <div class="brand">
+      <div class="seal-logo">鸽</div>
+      <div>
+        <div class="brand-name">飞鸽</div>
+        <div class="brand-sub">FEIGE · PRIVATE COURIER</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="phones">
+    <!-- Lock -->
+    <div class="phone-wrap">
+      <div class="phone-caption"><b>01 / 锁屏与解锁</b><em>LOCK · ONBOARDING</em></div>
+      <div class="phone">
+        <div class="screen lock-screen">
+          <div class="statusbar">
+            <span>23:15</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11"><path d="M1 8.5h2.1v2H1zM5.1 6.2h2.1v4.3H5.1zM9.2 3.8h2.1v6.7H9.2zM13.3 1.4H15v9.1h-1.7z" fill="currentColor"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12"><path d="M8 10.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4ZM4.3 6.6a5.2 5.2 0 0 1 7.4 0M2 4.2a8.5 8.5 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <svg width="24" height="11" viewBox="0 0 25 12"><rect x=".7" y=".7" width="21" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="15.5" height="7.2" rx="1.7" fill="currentColor"/><rect x="22.6" y="4" width="1.8" height="4" rx=".9" fill="currentColor" fill-opacity=".5"/></svg>
+            </div>
+          </div>
+          <div class="lock-content">
+            <div class="lock-brand">
+              <div class="lock-seal">鸽</div>
+              <div class="lock-title">飞鸽</div>
+              <div class="lock-sub">FEIGE · LAN MESSENGER</div>
+            </div>
+            <div class="hero-art">
+              <svg viewBox="0 0 344 302">
+                <circle cx="255" cy="78" r="108" fill="url(#washOne)"/>
+                <circle cx="84" cy="190" r="118" fill="url(#washTwo)"/>
+                <circle cx="174" cy="144" r="86" fill="none" stroke="rgba(64, 83, 74, .12)"/>
+                <circle cx="174" cy="144" r="104" fill="none" stroke="rgba(64, 83, 74, .1)" stroke-dasharray="1 8"/>
+                <path d="M35 220C94 202 103 128 151 103c41-21 78 6 112-19 23-17 36-46 66-58" fill="none" stroke="#425d54" stroke-opacity=".55" stroke-width="1.25" stroke-dasharray="2 7" stroke-linecap="round"/>
+                <path d="M35 220c10 9 26 12 42 8" fill="none" stroke="#c88d63" stroke-opacity=".55" stroke-width="1.1" stroke-dasharray="1 5" stroke-linecap="round"/>
+                <circle cx="35" cy="220" r="3" fill="#d95c3c"/>
+                <circle cx="35" cy="220" r="8.5" fill="none" stroke="rgba(217,92,60,.28)"/>
+                <circle cx="263" cy="84" r="2.8" fill="#0d7d6e"/>
+                <circle cx="263" cy="84" r="8" fill="none" stroke="rgba(13,125,110,.22)"/>
+                <circle cx="103" cy="134" r="1.8" fill="#b88b47" opacity=".8"/>
+                <g transform="translate(105 77) rotate(7)">
+                  <path d="M128 6 10 68l47 15 24 46Z" fill="#1c4b43"/>
+                  <path d="M128 6 57 83l24 46Z" fill="#0e7d6e"/>
+                  <path d="M10 68 57 83l-7 25Z" fill="#d95c3c" opacity=".8"/>
+                  <path d="M10 68 128 6" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+                </g>
+                <g transform="translate(235 140) rotate(-12)" opacity=".75">
+                  <circle cx="0" cy="0" r="26" fill="none" stroke="#d95c3c" stroke-width="1.1"/>
+                  <circle cx="0" cy="0" r="20" fill="none" stroke="#d95c3c" stroke-width=".7" stroke-dasharray="1 4"/>
+                  <path d="M-11 -6h22M-11 0h13M-11 6h18" stroke="#d95c3c" stroke-width="1" stroke-linecap="round"/>
+                </g>
+                <path d="M55 265c64 11 131 10 222-10" fill="none" stroke="rgba(57, 78, 69, .16)" stroke-width="1" stroke-dasharray="1 6" stroke-linecap="round"/>
+                <g opacity=".6" fill="none" stroke="#6d7f76" stroke-width="1">
+                  <path d="M82 74c3-5 7-5 10 0M86 83c4-6 9-6 13 0"/>
+                  <path d="M246 222c3-5 7-5 10 0M250 231c4-6 9-6 13 0"/>
+                </g>
+              </svg>
+            </div>
+            <div class="lock-copy">
+              <h2>一纸消息，<em>即刻抵达</em></h2>
+              <p>无需账号 · 不经过云端 · 端到端加密</p>
+            </div>
+            <div class="unlock-card">
+              <div class="unlock-stamp">密</div>
+              <h3>解锁本机资料</h3>
+              <div class="hint">输入本地密码，继续你的飞鸽传书</div>
+              <div class="pass-field">
+                <svg class="icon sm" style="color:#0d7d6e"><use href="#i-lock"/></svg>
+                <div class="pass-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <svg class="icon sm" style="color:#a5a294"><use href="#i-eye"/></svg>
+              </div>
+              <div class="unlock-btn">进入飞鸽 <svg class="icon sm"><use href="#i-arrow-right"/></svg></div>
+              <div class="secure-note">
+                <svg class="icon xs"><use href="#i-shield"/></svg>
+                端到端加密 · 数据只留存本机
+              </div>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Home -->
+    <div class="phone-wrap">
+      <div class="phone-caption"><b>02 / 会话与发现</b><em>HOME · DISCOVERY</em></div>
+      <div class="phone">
+        <div class="screen home-screen">
+          <div class="statusbar">
+            <span>23:15</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11"><path d="M1 8.5h2.1v2H1zM5.1 6.2h2.1v4.3H5.1zM9.2 3.8h2.1v6.7H9.2zM13.3 1.4H15v9.1h-1.7z" fill="currentColor"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12"><path d="M8 10.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4ZM4.3 6.6a5.2 5.2 0 0 1 7.4 0M2 4.2a8.5 8.5 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <svg width="24" height="11" viewBox="0 0 25 12"><rect x=".7" y=".7" width="21" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="15.5" height="7.2" rx="1.7" fill="currentColor"/><rect x="22.6" y="4" width="1.8" height="4" rx=".9" fill="currentColor" fill-opacity=".5"/></svg>
+            </div>
+          </div>
+          <div class="home-top">
+            <div class="home-brand-row">
+              <div>
+                <div class="date-line">12.25 · FRIDAY · 23:15</div>
+                <div class="home-title">飞鸽<span>本机在线</span></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="self-seal">
+                  <div class="avatar-circle">林</div>
+                  <div class="self-meta"><b>林小满</b><span>192.168.31.102</span></div>
+                </div>
+                <div class="icon-btn"><svg class="icon sm"><use href="#i-settings"/></svg></div>
+              </div>
+            </div>
+            <div class="greeting-row">
+              <div>
+                <div class="greeting-main">晚上好，林小满</div>
+                <div class="greeting-sub">局域网内发现 <b>3 台设备</b> · 局域网 + Hub · 2 个来源</div>
+              </div>
+              <div class="radar-badge"><i></i>正在发现</div>
+            </div>
+            <div class="search-row">
+              <div class="search-box">
+                <svg class="icon sm"><use href="#i-search"/></svg>
+                搜索联系人、指纹或 IP
+              </div>
+              <div class="filter-btn"><svg class="icon sm"><use href="#i-sliders"/></svg></div>
+            </div>
+            <div class="chips">
+              <div class="chip active">全部 5</div>
+              <div class="chip"><span class="dot on"></span>在线 3</div>
+              <div class="chip"><span class="dot warn"></span>未认证 1</div>
+              <div class="chip"><span class="dot"></span>离线 2</div>
+            </div>
+            <div class="section-row">
+              <div class="section-title">近旁信使</div>
+              <div class="section-side">3 位在线 · 点击开始加密会话</div>
+            </div>
+            <div class="contact-list">
+              <div class="contact-card primary">
+                <div class="contact-avatar av-chen">陈<span class="status-dot"></span></div>
+                <div class="contact-body">
+                  <div class="contact-line1">
+                    <span class="contact-name">陈一鸣</span>
+                    <span class="seal"><svg class="icon"><use href="#i-shield"/></svg>已认证</span>
+                  </div>
+                  <div class="contact-preview">文件夹已收到，速度好快，下午评审直接用这版。</div>
+                  <div class="contact-meta">直连 · 192.168.31.42 : 24250</div>
+                </div>
+                <div class="contact-side">
+                  <span class="contact-time">23:12</span>
+                  <span class="unread">2</span>
+                </div>
+              </div>
+              <div class="contact-card">
+                <div class="contact-avatar av-zhou">周<span class="status-dot"></span></div>
+                <div class="contact-body">
+                  <div class="contact-line1">
+                    <span class="contact-name">周可盈</span>
+                    <span class="seal"><svg class="icon"><use href="#i-shield"/></svg>已认证</span>
+                  </div>
+                  <div class="contact-preview">地址发你了：3 号楼 2 层设计工作室。</div>
+                  <div class="contact-meta">局域网 · 直连</div>
+                </div>
+                <div class="contact-side"><span class="contact-time">23:08</span></div>
+              </div>
+              <div class="contact-card unverified">
+                <div class="contact-avatar av-alice">A<span class="status-dot"></span></div>
+                <div class="contact-body">
+                  <div class="contact-line1">
+                    <span class="contact-name">Alice</span>
+                    <span class="seal warn"><svg class="icon"><use href="#i-shield"/></svg>未认证</span>
+                  </div>
+                  <div class="contact-preview">想给你传一份设计稿，现在方便吗？</div>
+                  <div class="contact-meta">2N4T-ED7D-ROOX · 局域网</div>
+                </div>
+                <div class="contact-side"><span class="contact-time">22:56</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab active"><svg class="icon sm"><use href="#i-message"/></svg>消息</div>
+            <div class="tab"><svg class="icon sm"><use href="#i-transfer"/></svg>传输</div>
+            <div class="tab"><svg class="icon sm"><use href="#i-settings"/></svg>设置</div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat -->
+    <div class="phone-wrap">
+      <div class="phone-caption"><b>03 / 加密会话</b><em>CHAT · TRANSFER</em></div>
+      <div class="phone">
+        <div class="screen chat-screen">
+          <div class="statusbar">
+            <span>23:15</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11"><path d="M1 8.5h2.1v2H1zM5.1 6.2h2.1v4.3H5.1zM9.2 3.8h2.1v6.7H9.2zM13.3 1.4H15v9.1h-1.7z" fill="currentColor"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12"><path d="M8 10.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4ZM4.3 6.6a5.2 5.2 0 0 1 7.4 0M2 4.2a8.5 8.5 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <svg width="24" height="11" viewBox="0 0 25 12"><rect x=".7" y=".7" width="21" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="15.5" height="7.2" rx="1.7" fill="currentColor"/><rect x="22.6" y="4" width="1.8" height="4" rx=".9" fill="currentColor" fill-opacity=".5"/></svg>
+            </div>
+          </div>
+          <div class="chat-head">
+            <div class="icon-btn"><svg class="icon sm"><use href="#i-chevron-left"/></svg></div>
+            <div class="chat-avatar">陈</div>
+            <div class="chat-id">
+              <div class="chat-name-row">
+                <span class="chat-name">陈一鸣</span>
+                <span class="seal"><svg class="icon"><use href="#i-shield"/></svg>已认证</span>
+              </div>
+              <div class="chat-sub">2N4T-ED7D-ROOX · 直连</div>
+            </div>
+            <div class="icon-btn"><svg class="icon sm"><use href="#i-more"/></svg></div>
+          </div>
+          <div class="security-strip">
+            <svg class="icon xs"><use href="#i-shield"/></svg>
+            端到端加密 · 已核验 6 位安全码
+            <span class="more-link">详情</span>
+          </div>
+          <div class="messages">
+            <div class="day-divider">今日 · 23:12</div>
+            <div class="msg-row in">
+              <div class="bubble in">晚上好！新版品牌素材整理好了吗？</div>
+              <div class="msg-time">23:09</div>
+            </div>
+            <div class="msg-row out">
+              <div class="bubble out">整理好了，源文件和导出图都在，我直接把整个文件夹发你。</div>
+              <div class="msg-time">23:12 <span class="ticks">✓✓</span></div>
+            </div>
+            <div class="msg-row in">
+              <div class="image-card">
+                <div class="image-art">
+                  <svg class="plane-mark" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-dasharray="2 6"/>
+                    <path d="M66 14 20 38l16 5.2L42 65Z" fill="rgba(255,252,244,.96)"/>
+                    <path d="M66 14 36 43.2 42 65Z" fill="rgba(252,226,203,.88)"/>
+                  </svg>
+                </div>
+                <div class="image-caption"><b>品牌主视觉 · 提案</b><span>1920 × 1080</span></div>
+              </div>
+              <div class="msg-time">23:12</div>
+            </div>
+            <div class="msg-row out">
+              <div class="file-card">
+                <div class="file-head">
+                  <div class="file-icon"><svg class="icon sm"><use href="#i-file"/></svg></div>
+                  <div class="file-info"><b>品牌素材 2026</b><span>6.95 MB · 3 个文件</span></div>
+                  <div class="file-percent">76%</div>
+                </div>
+                <div class="progress-track"><div class="progress-fill"></div></div>
+                <div class="file-foot"><span>传输中 <b>5.3 / 6.9 MB</b></span><span>1.8 MB/s</span></div>
+              </div>
+              <div class="msg-time">23:12 <span class="ticks">✓✓</span></div>
+            </div>
+          </div>
+          <div class="composer-wrap">
+            <div class="composer">
+              <div class="attach-btn"><svg class="icon sm"><use href="#i-image"/></svg></div>
+              <div class="attach-btn"><svg class="icon sm"><use href="#i-file"/></svg></div>
+              <div class="input-placeholder">写点什么…</div>
+              <div class="send-btn"><svg class="icon sm"><use href="#i-send"/></svg></div>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="principles">
+      <div class="principle"><div class="num">01 / PAPER</div><b>纸张触感</b><span>暖白纸色、细线边框与轻阴影，温和不冰冷</span></div>
+      <div class="principle"><div class="num">02 / SEAL</div><b>朱砂印记</b><span>印章、邮戳与手绘航迹，形成东方信笺记忆</span></div>
+      <div class="principle"><div class="num">03 / TYPE</div><b>宋体标题</b><span>衬线标题配简洁黑体正文，阅读有节奏</span></div>
+      <div class="principle"><div class="num">04 / TRUST</div><b>克制可信</b><span>墨绿表示安全，朱砂只用于提醒与重点</span></div>
+    </div>
+    <div class="palette">
+      <div class="swatch-group">
+        <div class="swatch" style="background:#f8f4eb" title="#F8F4EB"></div>
+        <div class="swatch" style="background:#1d2b28" title="#1D2B28"></div>
+        <div class="swatch" style="background:#0d7d6e" title="#0D7D6E"></div>
+        <div class="swatch" style="background:#d95c3c" title="#D95C3C"></div>
+        <div class="swatch" style="background:#b88b47" title="#B88B47"></div>
+        <div class="swatch" style="background:#416e9f" title="#416E9F"></div>
+      </div>
+      <div class="palette-note"><b>MORNING LETTER</b><br>暖纸白 / 墨绿 / 朱砂 / 烫金 / 靛青</div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

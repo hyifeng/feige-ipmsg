@@ -19,9 +19,9 @@ const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const path = require('node:path');
 
-const { createHubServer } = require('../server/src/hub');
+const { createHubServer } = require('../apps/hub/src/hub');
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '../apps/desktop');
 const RUN = path.join('/tmp', `feige-app-e2e-${Date.now()}`);
 const HUB_PORT = 28987;
 const STUN_PORT = 28980;

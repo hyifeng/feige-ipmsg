@@ -14,7 +14,7 @@ const fsp = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 
-const { FeigeNode } = require('../src/main/network');
+const { FeigeNode } = require('../apps/desktop/src/main/network');
 const {
   encodePacket,
   parsePacket,
@@ -26,7 +26,7 @@ const {
   APP_TAG,
   PROTOCOL_VERSION,
   createIdentity,
-} = require('../src/shared/protocol');
+} = require('@feige/protocol');
 
 const DISCOVERY_PORT = 25250;
 const PORT_A = 25251;

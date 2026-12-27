@@ -6,8 +6,8 @@ const fsp = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 
-const { ContactsStore, cleanAlias } = require('../src/main/contacts');
-const { createIdentity, peerKeyOf } = require('../src/shared/protocol');
+const { ContactsStore, cleanAlias } = require('../apps/desktop/src/main/contacts');
+const { createIdentity, peerKeyOf } = require('@feige/protocol');
 
 async function main() {
   const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'feige-contacts-'));

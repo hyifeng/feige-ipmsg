@@ -1,0 +1,1688 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>飞鸽 Mobile · Blended 晨羽 · Screens 04–09</title>
+<style>
+  :root {
+    --bg: #060b12;
+    --ink: #050a11;
+    --panel: rgba(17, 29, 44, 0.72);
+    --panel-2: rgba(23, 39, 58, 0.78);
+    --line: rgba(164, 206, 255, 0.13);
+    --line-strong: rgba(164, 206, 255, 0.24);
+    --text: #eef6ff;
+    --text-2: #c3d4e8;
+    --muted: #8ea4bd;
+    --faint: #5e728b;
+    --jade: #2ee6b8;
+    --sky: #3fbdf7;
+    --iris: #7f90ff;
+    --amber: #f6c76a;
+    --rose: #ff7b90;
+    --grad: linear-gradient(135deg, #2ee6b8 0%, #35bdf7 54%, #7f90ff 100%);
+    --grad-text: linear-gradient(100deg, #7ff7da 0%, #6ed2ff 48%, #a7afff 100%);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #080b10;
+    font-family: "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  .board {
+    width: 1600px;
+    height: 1180px;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(880px 520px at 12% -6%, rgba(46, 230, 184, 0.13), transparent 62%),
+      radial-gradient(760px 520px at 88% 2%, rgba(127, 144, 255, 0.15), transparent 60%),
+      radial-gradient(900px 560px at 50% 108%, rgba(63, 189, 247, 0.08), transparent 60%),
+      #070b11;
+  }
+  .board::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.65), transparent 62%);
+    opacity: .35;
+  }
+  .board::after {
+    content: "";
+    position: absolute;
+    width: 760px;
+    height: 760px;
+    right: -260px;
+    top: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(63, 189, 247, 0.07), transparent 68%);
+    pointer-events: none;
+  }
+  .header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 54px 88px 0;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    letter-spacing: 2.6px;
+    font-weight: 700;
+    color: var(--jade);
+    text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 26px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--jade), transparent);
+  }
+  h1 {
+    margin: 14px 0 0;
+    font-size: 46px;
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  h1 span {
+    font-weight: 300;
+    color: var(--muted);
+    letter-spacing: 3px;
+    font-size: 30px;
+    margin-left: 14px;
+  }
+  .subtitle {
+    margin-top: 15px;
+    max-width: 660px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+    letter-spacing: .3px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 18px 12px 12px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: rgba(12, 21, 33, 0.68);
+    box-shadow: 0 16px 40px rgba(0,0,0,.28);
+  }
+  .logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 17px;
+    box-shadow: 0 10px 26px rgba(46, 230, 184, 0.22), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .brand-name { font-size: 17px; font-weight: 800; letter-spacing: 2px; }
+  .brand-sub { margin-top: 3px; font-size: 9px; letter-spacing: 1.8px; color: var(--faint); }
+  .phones {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    gap: 54px;
+    padding: 42px 0 0;
+  }
+  .phone-wrap { width: 390px; }
+  .phone-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px 12px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1.1px;
+  }
+  .phone-caption b { color: var(--text-2); font-weight: 600; letter-spacing: 1.6px; }
+  .phone-caption em {
+    font-style: normal;
+    color: var(--faint);
+    font-family: "Noto Sans Mono CJK SC", monospace;
+    font-size: 9px;
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    padding: 10px;
+    border-radius: 54px;
+    background: linear-gradient(145deg, #263345 0%, #0b121c 28%, #04080e 72%, #152131 100%);
+    box-shadow:
+      0 52px 110px rgba(0,0,0,.62),
+      0 0 0 1px rgba(190, 225, 255, .12),
+      inset 0 0 0 1px rgba(255,255,255,.06);
+    position: relative;
+  }
+  .phone::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    top: 150px;
+    width: 3px;
+    height: 54px;
+    border-radius: 3px 0 0 3px;
+    background: #1b2838;
+    box-shadow: 0 76px 0 #1b2838;
+  }
+  .phone::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 196px;
+    width: 3px;
+    height: 88px;
+    border-radius: 0 3px 3px 0;
+    background: #1b2838;
+  }
+  .screen {
+    width: 370px;
+    height: 824px;
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    background: #050a11;
+    color: var(--text);
+  }
+  .screen.lock-screen {
+    background:
+      radial-gradient(440px 330px at 50% 27%, rgba(53, 189, 247, 0.23), transparent 66%),
+      radial-gradient(340px 300px at 10% 58%, rgba(46, 230, 184, 0.11), transparent 68%),
+      radial-gradient(330px 320px at 92% 76%, rgba(127, 144, 255, 0.16), transparent 66%),
+      linear-gradient(180deg, #07101a 0%, #050a11 56%, #08101a 100%);
+  }
+  .screen.home-screen {
+    background:
+      radial-gradient(380px 250px at 88% -2%, rgba(127, 144, 255, 0.19), transparent 62%),
+      radial-gradient(350px 260px at -4% 8%, rgba(46, 230, 184, 0.12), transparent 64%),
+      #060c14;
+  }
+  .screen.chat-screen {
+    background:
+      radial-gradient(340px 260px at 12% 0%, rgba(46, 230, 184, 0.08), transparent 66%),
+      radial-gradient(330px 280px at 100% 24%, rgba(127, 144, 255, 0.1), transparent 64%),
+      #060c14;
+  }
+  .screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 48%);
+    opacity: .5;
+  }
+  .statusbar {
+    position: relative;
+    z-index: 4;
+    height: 46px;
+    padding: 14px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .3px;
+  }
+  .status-icons { display: flex; align-items: center; gap: 6px; }
+  .status-icons svg { display: block; }
+  .home-indicator {
+    position: absolute;
+    z-index: 6;
+    bottom: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 124px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(232, 244, 255, .52);
+  }
+  .icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+  }
+  .icon.sm { width: 15px; height: 15px; }
+  .icon.xs { width: 12px; height: 12px; }
+  .glass {
+    background: linear-gradient(150deg, rgba(25, 41, 60, .74), rgba(11, 19, 30, .72));
+    border: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 14px 34px rgba(0,0,0,.22);
+  }
+  .grad-text {
+    background: var(--grad-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---------- Lock ---------- */
+  .lock-content {
+    position: absolute;
+    z-index: 3;
+    inset: 46px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .lock-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 12px;
+  }
+  .lock-logo { width: 56px; height: 56px; border-radius: 18px; box-shadow: 0 16px 36px rgba(46, 230, 184, .24); }
+  .lock-title { margin-top: 13px; font-size: 25px; font-weight: 800; letter-spacing: 7px; padding-left: 7px; }
+  .lock-sub { margin-top: 5px; font-size: 8.5px; letter-spacing: 2.6px; color: var(--faint); font-weight: 600; }
+  .hero-art { position: relative; width: 344px; height: 286px; margin-top: 6px; }
+  .hero-art svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .lock-copy { text-align: center; margin-top: -22px; }
+  .lock-copy h2 { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.45; letter-spacing: .5px; }
+  .lock-copy p { margin: 8px 0 0; font-size: 11px; color: var(--muted); letter-spacing: .6px; }
+  .unlock-card {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 28px;
+    border-radius: 27px;
+    padding: 19px 18px 14px;
+    background: linear-gradient(155deg, rgba(22, 37, 55, .88), rgba(9, 16, 26, .9));
+    border: 1px solid rgba(164, 206, 255, .16);
+    box-shadow: 0 26px 54px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .unlock-card h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: .4px; }
+  .unlock-card .hint { margin: 5px 0 13px; font-size: 10.5px; color: var(--muted); }
+  .pass-field {
+    height: 46px;
+    border-radius: 15px;
+    padding: 0 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(4, 10, 18, .62);
+    border: 1px solid rgba(164, 206, 255, .14);
+    color: var(--text-2);
+  }
+  .pass-dots { display: flex; gap: 6px; flex: 1; align-items: center; }
+  .pass-dots i { width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(135deg, #9df9e6, #70cfff); box-shadow: 0 0 8px rgba(80, 220, 255, .45); }
+  .pass-dots i:last-child { background: var(--jade); }
+  .unlock-btn {
+    margin-top: 12px;
+    height: 48px;
+    border-radius: 15px;
+    background: var(--grad);
+    color: #041013;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    box-shadow: 0 14px 26px rgba(46, 230, 184, .2), inset 0 1px 0 rgba(255,255,255,.5);
+    letter-spacing: 1.2px;
+  }
+  .unlock-btn .icon { stroke-width: 2.2; }
+  .secure-note {
+    margin-top: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--faint);
+    font-size: 9.5px;
+    letter-spacing: .4px;
+  }
+  .secure-note .icon { color: var(--jade); }
+
+  /* ---------- Home ---------- */
+  .home-top {
+    position: relative;
+    z-index: 3;
+    padding: 4px 18px 0;
+  }
+  .home-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+  }
+  .greet-small { color: var(--muted); font-size: 10px; letter-spacing: .4px; }
+  .greet-name { margin-top: 2px; font-size: 23px; font-weight: 800; letter-spacing: -.2px; }
+  .self-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 3px 10px 3px 4px;
+    border-radius: 99px;
+    background: rgba(16, 29, 44, .7);
+    border: 1px solid var(--line);
+  }
+  .mini-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 800;
+    color: #051013;
+    background: linear-gradient(140deg, #8cf7df, #43c6ff 58%, #8d9bff);
+    position: relative;
+    flex: none;
+  }
+  .mini-avatar::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #2ee6b8;
+    border: 2px solid #0a1420;
+  }
+  .self-meta { padding-right: 6px; }
+  .self-meta b { display: block; font-size: 11px; font-weight: 600; color: var(--text-2); }
+  .self-meta span { display: block; font-size: 8px; color: var(--faint); margin-top: 2px; letter-spacing: .4px; }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(17, 30, 46, .72);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+  }
+  .search-row { display: flex; gap: 9px; margin-top: 12px; }
+  .search-box {
+    flex: 1;
+    height: 44px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 13px;
+    color: var(--faint);
+    font-size: 11.5px;
+    background: rgba(13, 24, 38, .78);
+    border: 1px solid var(--line);
+  }
+  .search-box .icon { color: var(--muted); }
+  .filter-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    background: rgba(13, 24, 38, .78);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+  }
+  .chips {
+    margin-top: 12px;
+    display: flex;
+    gap: 7px;
+    overflow: hidden;
+  }
+  .chip {
+    padding: 6px 11px;
+    border-radius: 99px;
+    font-size: 10px;
+    color: var(--muted);
+    border: 1px solid rgba(164, 206, 255, .1);
+    background: rgba(15, 27, 42, .55);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .chip.active {
+    color: #eafffb;
+    border-color: rgba(46, 230, 184, .42);
+    background: linear-gradient(135deg, rgba(46, 230, 184, .19), rgba(63, 189, 247, .13));
+    box-shadow: inset 0 0 16px rgba(46, 230, 184, .07);
+  }
+  .chip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--faint); }
+  .chip .dot.on { background: var(--jade); box-shadow: 0 0 6px rgba(46,230,184,.7); }
+  .chip .dot.warn { background: var(--amber); }
+  .section-row {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .2px; }
+  .radar-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(46, 230, 184, .4);
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .radar-dot::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--jade); box-shadow: 0 0 8px var(--jade); }
+  .section-side { display: flex; align-items: center; gap: 5px; font-size: 9.5px; color: var(--faint); }
+  .contact-list { margin-top: 10px; display: flex; flex-direction: column; gap: 9px; }
+  .contact-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 11px 11px 12px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(21, 36, 54, .74), rgba(10, 18, 29, .8));
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 28px rgba(0,0,0,.19), inset 0 1px 0 rgba(255,255,255,.045);
+  }
+  .contact-card.primary {
+    border-color: rgba(84, 219, 236, .22);
+    background: linear-gradient(145deg, rgba(25, 49, 66, .78), rgba(10, 19, 31, .86));
+  }
+  .contact-card.unverified { border-color: rgba(246, 199, 106, .22); }
+  .contact-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    font-weight: 800;
+    flex: none;
+    position: relative;
+    color: #06131c;
+  }
+  .contact-avatar .status-dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2.5px solid #0d1826;
+    background: var(--jade);
+  }
+  .av-chen { background: linear-gradient(145deg, #7ef4df, #3ec2ff 60%, #6c92ff); }
+  .av-zhou { background: linear-gradient(145deg, #ffd98a, #ff9d7a 58%, #f17acc); }
+  .av-alice { background: linear-gradient(145deg, #c1a4ff, #8d86ff 58%, #5fa8ff); }
+  .contact-body { flex: 1; min-width: 0; }
+  .contact-line1 { display: flex; align-items: center; gap: 6px; }
+  .contact-name { font-size: 13.5px; font-weight: 700; letter-spacing: .1px; }
+  .seal {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 17px;
+    padding: 0 6px;
+    border-radius: 99px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: #69f0d0;
+    background: rgba(46, 230, 184, .09);
+    border: 1px solid rgba(46, 230, 184, .22);
+  }
+  .seal .icon { width: 9px; height: 9px; stroke-width: 2.2; }
+  .seal.warn { color: var(--amber); background: rgba(246, 199, 106, .09); border-color: rgba(246, 199, 106, .22); }
+  .contact-preview {
+    margin-top: 5px;
+    font-size: 10.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .contact-meta { margin-top: 4px; font-size: 8px; color: var(--faint); letter-spacing: .4px; }
+  .contact-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding-right: 1px; }
+  .contact-time { font-size: 8.5px; color: var(--faint); }
+  .unread {
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 99px;
+    display: grid;
+    place-items: center;
+    font-size: 9px;
+    font-weight: 800;
+    color: #041013;
+    background: var(--grad);
+    box-shadow: 0 4px 12px rgba(46, 230, 184, .24);
+  }
+  .source-pill {
+    font-size: 8px;
+    color: var(--faint);
+    border: 1px solid rgba(164, 206, 255, .11);
+    border-radius: 99px;
+    padding: 3px 6px;
+  }
+  .tabbar {
+    position: absolute;
+    z-index: 5;
+    left: 16px;
+    right: 16px;
+    bottom: 22px;
+    height: 60px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(21, 36, 54, .93), rgba(8, 15, 25, .95));
+    border: 1px solid rgba(164, 206, 255, .14);
+    box-shadow: 0 18px 36px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 10px;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 10px;
+    color: var(--faint);
+    padding: 8px 13px;
+    border-radius: 15px;
+  }
+  .tab.active {
+    color: #eafffb;
+    background: linear-gradient(135deg, rgba(46, 230, 184, .16), rgba(63, 189, 247, .1));
+    border: 1px solid rgba(46, 230, 184, .2);
+  }
+  .tab.active .icon { color: var(--jade); }
+
+  /* ---------- Chat ---------- */
+  .chat-head {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 15px 0;
+    height: 58px;
+  }
+  .chat-head .icon-btn { width: 34px; height: 34px; background: rgba(14, 26, 40, .68); }
+  .chat-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: #06131c;
+    position: relative;
+    background: linear-gradient(145deg, #7ef4df, #3ec2ff 60%, #6c92ff);
+  }
+  .chat-avatar::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--jade);
+    border: 2.5px solid #0a1522;
+  }
+  .chat-id { flex: 1; min-width: 0; }
+  .chat-name-row { display: flex; align-items: center; gap: 6px; }
+  .chat-name { font-size: 14px; font-weight: 700; }
+  .chat-sub { margin-top: 3px; font-size: 8px; color: var(--faint); font-family: "Noto Sans Mono CJK SC", monospace; letter-spacing: .2px; }
+  .security-strip {
+    position: relative;
+    z-index: 4;
+    margin: 9px 14px 0;
+    height: 33px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 10px;
+    background: linear-gradient(90deg, rgba(46, 230, 184, .1), rgba(63, 189, 247, .05));
+    border: 1px solid rgba(46, 230, 184, .17);
+    color: #9ef5e1;
+    font-size: 9.5px;
+  }
+  .security-strip .icon { color: var(--jade); }
+  .security-strip .more-link { margin-left: auto; color: var(--muted); font-size: 9px; }
+  .messages {
+    position: relative;
+    z-index: 3;
+    padding: 12px 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .day-divider {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    color: var(--faint);
+    font-size: 8.5px;
+    margin-bottom: 1px;
+  }
+  .day-divider::before, .day-divider::after { content: ""; height: 1px; flex: 1; background: rgba(164,206,255,.08); }
+  .msg-row { display: flex; flex-direction: column; }
+  .msg-row.in { align-items: flex-start; }
+  .msg-row.out { align-items: flex-end; }
+  .bubble {
+    max-width: 265px;
+    padding: 10px 12px 8px;
+    font-size: 11px;
+    line-height: 1.6;
+    letter-spacing: .1px;
+    border-radius: 17px;
+  }
+  .bubble.in {
+    color: var(--text-2);
+    background: linear-gradient(145deg, rgba(28, 43, 62, .78), rgba(15, 25, 39, .86));
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 6px;
+    border-top-left-radius: 17px;
+  }
+  .bubble.out {
+    color: #031012;
+    font-weight: 600;
+    background: linear-gradient(135deg, #47e8c5 0%, #43c8fb 60%, #8b9dff 100%);
+    border-bottom-right-radius: 6px;
+    border-top-right-radius: 17px;
+    box-shadow: 0 12px 26px rgba(43, 196, 220, .16), inset 0 1px 0 rgba(255,255,255,.32);
+  }
+  .msg-time {
+    margin-top: 4px;
+    font-size: 7.5px;
+    color: var(--faint);
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .msg-time .ticks { color: var(--jade); font-size: 8px; letter-spacing: -1px; }
+  .image-card {
+    width: 226px;
+    border-radius: 17px;
+    overflow: hidden;
+    background: rgba(15, 27, 42, .84);
+    border: 1px solid var(--line);
+    box-shadow: 0 14px 30px rgba(0,0,0,.24);
+  }
+  .image-art {
+    height: 116px;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(120px 80px at 25% 25%, rgba(255,255,255,.5), transparent 58%),
+      linear-gradient(135deg, #26d9ba 0%, #2aa8f0 48%, #7b83f8 100%);
+  }
+  .image-art::before {
+    content: "";
+    position: absolute;
+    width: 184px;
+    height: 184px;
+    border-radius: 50%;
+    left: -54px;
+    bottom: -108px;
+    border: 1px solid rgba(255,255,255,.35);
+    box-shadow: 0 0 0 24px rgba(255,255,255,.07), 0 0 0 52px rgba(255,255,255,.045);
+  }
+  .image-art::after {
+    content: "";
+    position: absolute;
+    width: 150px;
+    height: 110px;
+    right: -28px;
+    top: -40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.16);
+    filter: blur(2px);
+  }
+  .image-art .plane-mark {
+    position: absolute;
+    right: 32px;
+    top: 42px;
+    width: 70px;
+    height: 70px;
+    opacity: .95;
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,.15));
+  }
+  .image-caption { padding: 8px 10px 7px; display: flex; justify-content: space-between; align-items: center; }
+  .image-caption b { font-size: 10px; font-weight: 600; color: var(--text-2); }
+  .image-caption span { font-size: 7.5px; color: var(--faint); }
+  .file-card {
+    width: 258px;
+    border-radius: 18px;
+    padding: 11px;
+    background: linear-gradient(150deg, rgba(28, 47, 67, .82), rgba(12, 21, 33, .9));
+    border: 1px solid rgba(103, 218, 241, .2);
+    box-shadow: 0 16px 34px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .file-head { display: flex; align-items: center; gap: 10px; }
+  .file-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: #041013;
+    background: linear-gradient(145deg, #74f3dc, #43c8fb 58%, #8c9bff);
+    box-shadow: 0 8px 18px rgba(63, 189, 247, .18);
+  }
+  .file-info { flex: 1; min-width: 0; }
+  .file-info b { display: block; font-size: 10.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-info span { display: block; margin-top: 3px; font-size: 8px; color: var(--muted); }
+  .file-percent { font-size: 9px; font-weight: 700; color: var(--jade); }
+  .progress-track {
+    margin-top: 10px;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(4, 10, 18, .65);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 76%;
+    border-radius: 99px;
+    background: var(--grad);
+    box-shadow: 0 0 12px rgba(46, 230, 184, .35);
+  }
+  .file-foot { margin-top: 7px; display: flex; justify-content: space-between; font-size: 7.5px; color: var(--faint); }
+  .file-foot b { color: var(--text-2); font-weight: 600; }
+  .composer-wrap {
+    position: absolute;
+    z-index: 5;
+    left: 12px;
+    right: 12px;
+    bottom: 20px;
+  }
+  .composer {
+    height: 54px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 8px;
+    background: linear-gradient(160deg, rgba(22, 38, 56, .94), rgba(8, 15, 25, .96));
+    border: 1px solid rgba(164, 206, 255, .16);
+    box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .attach-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    background: rgba(164, 206, 255, .055);
+    border: 1px solid rgba(164, 206, 255, .09);
+  }
+  .input-placeholder { flex: 1; font-size: 10.5px; color: var(--faint); padding-left: 3px; }
+  .send-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: #041013;
+    background: var(--grad);
+    box-shadow: 0 10px 20px rgba(46, 230, 184, .18), inset 0 1px 0 rgba(255,255,255,.48);
+  }
+  .send-btn .icon { transform: rotate(-18deg); stroke-width: 2; }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    position: absolute;
+    z-index: 2;
+    left: 88px;
+    right: 88px;
+    bottom: 38px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .principles { display: flex; gap: 34px; }
+  .principle .num { font-family: "Noto Sans Mono CJK SC", monospace; font-size: 9px; color: var(--jade); letter-spacing: 1.2px; }
+  .principle b { display: block; margin-top: 5px; font-size: 12px; letter-spacing: .5px; color: var(--text-2); font-weight: 600; }
+  .principle span { display: block; margin-top: 4px; font-size: 10px; color: var(--faint); }
+  .palette { display: flex; align-items: center; gap: 14px; }
+  .swatch-group { display: flex; gap: 8px; }
+  .swatch { width: 24px; height: 24px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 5px 14px rgba(0,0,0,.22); }
+  .palette-note { font-size: 9px; color: var(--faint); text-align: right; line-height: 1.7; }
+  .palette-note b { color: var(--text-2); font-weight: 600; letter-spacing: 1px; }
+</style>
+
+<style>
+  .board.light {
+    background:
+      radial-gradient(850px 520px at 10% -6%, rgba(46, 230, 184, 0.18), transparent 62%),
+      radial-gradient(760px 520px at 92% 2%, rgba(127, 144, 255, 0.16), transparent 60%),
+      radial-gradient(860px 560px at 50% 108%, rgba(63, 189, 247, 0.14), transparent 60%),
+      #edf3fa;
+  }
+  .board.light::before {
+    background-image: radial-gradient(rgba(20, 74, 105, .09) 1px, transparent 1px);
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.7), transparent 62%);
+    opacity: .42;
+  }
+  .board.light::after { background: radial-gradient(circle, rgba(63, 189, 247, .12), transparent 68%); }
+  .board.light .eyebrow { color: #0a9388; }
+  .board.light .eyebrow::before { background: linear-gradient(90deg, #0a9388, transparent); }
+  .board.light h1 { color: #10263c; }
+  .board.light h1 span { color: #6f859d; }
+  .board.light .subtitle { color: #5e748c; }
+  .board.light .brand { background: rgba(255,255,255,.82); border-color: rgba(20, 85, 115, .14); box-shadow: 0 16px 40px rgba(35, 70, 105, .12); }
+  .board.light .brand-name { color: #12283e; }
+  .board.light .brand-sub { color: #8296aa; }
+  .board.light .phone-caption { color: #647b92; }
+  .board.light .phone-caption b { color: #233a50; }
+  .board.light .phone-caption em { color: #8fa2b5; }
+  .board.light .phone {
+    background: linear-gradient(145deg, #ffffff 0%, #dbe6f0 28%, #a9b8c8 70%, #f8fbff 100%);
+    box-shadow: 0 44px 88px rgba(35, 70, 105, .24), 0 0 0 1px rgba(255,255,255,.8), inset 0 0 0 1px rgba(42, 78, 108, .18);
+  }
+  .board.light .phone::before { background: #bfccd9; box-shadow: 0 76px 0 #bfccd9; }
+  .board.light .phone::after { background: #bfccd9; }
+  .board.light .screen { background: #f4f9fe; color: #10263c; }
+  .board.light .screen.lock-screen {
+    background:
+      radial-gradient(440px 330px at 50% 27%, rgba(53, 189, 247, 0.22), transparent 66%),
+      radial-gradient(340px 300px at 10% 58%, rgba(46, 230, 184, 0.16), transparent 68%),
+      radial-gradient(330px 320px at 92% 76%, rgba(127, 144, 255, 0.14), transparent 66%),
+      linear-gradient(180deg, #fbfdff 0%, #f0f6fd 56%, #e9f2fb 100%);
+  }
+  .board.light .screen.home-screen {
+    background:
+      radial-gradient(380px 250px at 88% -2%, rgba(127, 144, 255, 0.16), transparent 62%),
+      radial-gradient(350px 260px at -4% 8%, rgba(46, 230, 184, 0.16), transparent 64%),
+      #f4f9fe;
+  }
+  .board.light .screen.chat-screen {
+    background:
+      radial-gradient(340px 260px at 12% 0%, rgba(46, 230, 184, 0.13), transparent 66%),
+      radial-gradient(330px 280px at 100% 24%, rgba(127, 144, 255, 0.12), transparent 64%),
+      #f4f9fe;
+  }
+  .board.light .screen::after { background-image: radial-gradient(rgba(17, 63, 95, .055) 1px, transparent 1px); }
+  .board.light .statusbar { color: #1a334b; }
+  .board.light .home-indicator { background: rgba(20, 45, 70, .28); }
+  .board.light .lock-title { color: #132a41; }
+  .board.light .lock-sub { color: #8196ab; }
+  .board.light .lock-copy h2 { color: #132a41; }
+  .board.light .lock-copy p { color: #667d93; }
+  .board.light .hero-art svg { filter: drop-shadow(0 18px 25px rgba(25, 110, 150, .12)); }
+  .board.light .unlock-card { background: rgba(255,255,255,.9); border-color: rgba(20, 85, 115, .13); box-shadow: 0 26px 54px rgba(35, 70, 105, .16), inset 0 1px 0 #fff; }
+  .board.light .unlock-card h3 { color: #132a41; }
+  .board.light .unlock-card .hint { color: #6c8298; }
+  .board.light .pass-field { background: #edf4fb; border-color: rgba(20, 85, 115, .14); color: #3a536b; }
+  .board.light .pass-dots i { background: #8ba3b9; box-shadow: none; }
+  .board.light .pass-dots i:last-child { background: #0eab98; box-shadow: 0 0 8px rgba(14,171,152,.35); }
+  .board.light .unlock-btn { color: #fff; background: linear-gradient(135deg, #10b9a4 0%, #129fd8 55%, #6f79ef 100%); box-shadow: 0 14px 26px rgba(20, 150, 180, .22), inset 0 1px 0 rgba(255,255,255,.35); }
+  .board.light .secure-note { color: #7f94a9; }
+  .board.light .greet-small { color: #6c8298; }
+  .board.light .greet-name { color: #10263c; }
+  .board.light .self-chip { background: rgba(255,255,255,.78); border-color: rgba(20, 85, 115, .13); box-shadow: 0 8px 18px rgba(35,70,105,.06); }
+  .board.light .self-meta b { color: #29445e; }
+  .board.light .self-meta span { color: #7f95aa; }
+  .board.light .mini-avatar::after { border-color: #fff; }
+  .board.light .icon-btn { background: rgba(255,255,255,.78); border-color: rgba(20, 85, 115, .13); color: #3c566e; }
+  .board.light .search-box { background: rgba(255,255,255,.8); border-color: rgba(20, 85, 115, .12); color: #8699ad; box-shadow: 0 8px 18px rgba(35,70,105,.05); }
+  .board.light .search-box .icon { color: #5c7590; }
+  .board.light .filter-btn { background: rgba(255,255,255,.8); border-color: rgba(20, 85, 115, .12); color: #48647d; box-shadow: 0 8px 18px rgba(35,70,105,.05); }
+  .board.light .chip { background: rgba(255,255,255,.58); border-color: rgba(20, 85, 115, .12); color: #5d758d; }
+  .board.light .chip.active { color: #064e4e; border-color: rgba(18, 185, 164, .42); background: linear-gradient(135deg, rgba(46, 230, 184, .24), rgba(63, 189, 247, .16)); box-shadow: inset 0 0 16px rgba(46, 230, 184, .08); }
+  .board.light .section-title { color: #1c354d; }
+  .board.light .radar-dot { border-color: rgba(10, 147, 136, .35); }
+  .board.light .radar-dot::before { background: #0fa99b; box-shadow: 0 0 8px rgba(15,169,155,.55); }
+  .board.light .section-side { color: #8195aa; }
+  .board.light .contact-card { background: rgba(255,255,255,.86); border-color: rgba(20, 85, 115, .11); box-shadow: 0 12px 28px rgba(35,70,105,.08), inset 0 1px 0 #fff; }
+  .board.light .contact-card.primary { border-color: rgba(18, 160, 175, .28); background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(235,248,251,.9)); }
+  .board.light .contact-card.unverified { border-color: rgba(205, 145, 30, .3); background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(255,248,235,.9)); }
+  .board.light .contact-avatar .status-dot { border-color: #fff; }
+  .board.light .contact-name { color: #1a334b; }
+  .board.light .seal { color: #087e73; background: #e2f6f2; border-color: rgba(8, 126, 115, .18); }
+  .board.light .seal.warn { color: #a56a12; background: #fff1da; border-color: rgba(165, 106, 18, .2); }
+  .board.light .contact-preview { color: #5d748c; }
+  .board.light .contact-meta { color: #8498ac; }
+  .board.light .contact-time { color: #8a9db0; }
+  .board.light .unread { color: #fff; box-shadow: 0 4px 12px rgba(30, 160, 180, .2); }
+  .board.light .tabbar { background: linear-gradient(160deg, rgba(255,255,255,.94), rgba(247,252,255,.94)); border-color: rgba(20, 85, 115, .13); box-shadow: 0 18px 36px rgba(35,70,105,.13), inset 0 1px 0 #fff; }
+  .board.light .tab { color: #7f93a8; }
+  .board.light .tab.active { color: #0b6265; background: linear-gradient(135deg, rgba(46, 230, 184, .18), rgba(63, 189, 247, .12)); border-color: rgba(18, 160, 175, .2); }
+  .board.light .tab.active .icon { color: #0a9e91; }
+  .board.light .chat-name { color: #122a41; }
+  .board.light .chat-sub { color: #8195aa; }
+  .board.light .security-strip { background: linear-gradient(90deg, rgba(46, 230, 184, .15), rgba(63, 189, 247, .08)); border-color: rgba(12, 155, 143, .2); color: #0a6f68; }
+  .board.light .security-strip .icon { color: #0a9e91; }
+  .board.light .security-strip .more-link { color: #6a8298; }
+  .board.light .day-divider { color: #92a3b4; }
+  .board.light .day-divider::before, .board.light .day-divider::after { background: rgba(20, 70, 100, .11); }
+  .board.light .bubble.in { color: #2b4055; background: rgba(255,255,255,.92); border-color: rgba(20, 70, 100, .1); box-shadow: 0 8px 20px rgba(35,70,105,.07); }
+  .board.light .bubble.out { color: #fff; background: linear-gradient(135deg, #0fbba7 0%, #149fd6 58%, #7078ee 100%); box-shadow: 0 12px 26px rgba(22, 140, 180, .2), inset 0 1px 0 rgba(255,255,255,.28); }
+  .board.light .msg-time { color: #8a9db0; }
+  .board.light .msg-time .ticks { color: #0aa394; }
+  .board.light .image-card { background: rgba(255,255,255,.92); border-color: rgba(20, 70, 100, .1); box-shadow: 0 14px 30px rgba(35,70,105,.1); }
+  .board.light .image-caption b { color: #2b4359; }
+  .board.light .image-caption span { color: #8b9eb1; }
+  .board.light .file-card { background: rgba(255,255,255,.93); border-color: rgba(20, 140, 170, .18); box-shadow: 0 16px 34px rgba(35,70,105,.1), inset 0 1px 0 #fff; }
+  .board.light .file-info b { color: #18334a; }
+  .board.light .file-info span { color: #6c8399; }
+  .board.light .file-percent { color: #0a9388; }
+  .board.light .progress-track { background: #e7f0f8; }
+  .board.light .file-foot { color: #8398ac; }
+  .board.light .file-foot b { color: #2e4a63; }
+  .board.light .composer { background: rgba(255,255,255,.93); border-color: rgba(20, 85, 115, .14); box-shadow: 0 18px 40px rgba(35,70,105,.14), inset 0 1px 0 #fff; }
+  .board.light .attach-btn { background: #edf4fb; border-color: rgba(20, 85, 115, .12); color: #58738d; }
+  .board.light .input-placeholder { color: #8c9eb1; }
+  .board.light .send-btn { color: #041013; }
+  .board.light .principle .num { color: #0a9388; }
+  .board.light .principle b { color: #243c53; }
+  .board.light .principle span { color: #6c8399; }
+  .board.light .palette-note { color: #728aa1; }
+  .board.light .palette-note b { color: #2f4a63; }
+  .board.light .swatch { box-shadow: inset 0 0 0 1px rgba(25,60,90,.14), 0 5px 14px rgba(35,70,105,.13); }
+</style>
+
+<style>
+  .board.light .grad-text {
+    background: linear-gradient(100deg, #079b8f 0%, #0c7fb5 50%, #5a63d6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .board.light .hero-art svg { filter: saturate(1.25) drop-shadow(0 18px 24px rgba(12, 98, 130, .28)); }
+  .board.light .principle span { color: #5b7288; }
+  .board.light .palette-note { color: #627b92; }
+</style>
+
+<style>
+  .board.blend {
+    background:
+      radial-gradient(860px 520px at 10% -6%, rgba(46, 230, 184, 0.17), transparent 62%),
+      radial-gradient(760px 520px at 90% 2%, rgba(224, 116, 82, 0.12), transparent 60%),
+      radial-gradient(860px 560px at 50% 108%, rgba(63, 189, 247, 0.1), transparent 60%),
+      #f0ebdf;
+  }
+  .board.blend::before {
+    background-image:
+      repeating-linear-gradient(0deg, rgba(80, 65, 40, .028) 0 1px, transparent 1px 4px),
+      radial-gradient(rgba(92, 77, 50, .08) 1px, transparent 1px);
+    background-size: auto, 11px 11px;
+    opacity: .45;
+  }
+  .board.blend::after { border-color: rgba(13, 125, 110, .12); box-shadow: 0 0 0 46px rgba(13,125,110,.03), 0 0 0 116px rgba(13,125,110,.02); }
+  .board.blend .eyebrow { color: #0a9388; }
+  .board.blend .eyebrow::before { background: linear-gradient(90deg, #0a9388, transparent); }
+  .board.blend h1 { color: #1d2b28; font-family: "Noto Serif CJK SC", serif; font-weight: 600; letter-spacing: 5px; font-size: 50px; }
+  .board.blend h1 span { font-family: "Noto Sans CJK SC", sans-serif; color: #817d70; font-weight: 400; font-size: 23px; }
+  .board.blend .subtitle { color: #686e65; }
+  .board.blend .brand { background: rgba(255, 253, 247, .82); border-color: rgba(70, 65, 48, .13); box-shadow: 0 16px 40px rgba(84, 65, 38, .11); }
+  .board.blend .brand-name { font-family: "Noto Serif CJK SC", serif; font-weight: 600; letter-spacing: 5px; color: #1d2b28; }
+  .board.blend .brand-sub { color: #908d80; }
+  .board.blend .phone-caption { color: #716f64; }
+  .board.blend .phone-caption b { color: #36433e; }
+  .board.blend .phone-caption em { color: #9a9588; }
+  .board.blend .phone {
+    background: linear-gradient(145deg, #fffef9 0%, #e1dacb 28%, #b4ac9a 70%, #f6f1e7 100%);
+    box-shadow: 0 44px 88px rgba(72, 58, 36, .24), 0 0 0 1px rgba(255,255,255,.8), inset 0 0 0 1px rgba(72, 62, 44, .17);
+  }
+  .board.blend .phone::before { background: #c4bcad; box-shadow: 0 76px 0 #c4bcad; }
+  .board.blend .phone::after { background: #c4bcad; }
+  .board.blend .screen { background: #f5f0e5; color: #1d2b28; }
+  .board.blend .screen.lock-screen {
+    background:
+      radial-gradient(440px 330px at 50% 27%, rgba(40, 187, 168, 0.16), transparent 66%),
+      radial-gradient(320px 280px at 92% 16%, rgba(224, 116, 82, 0.15), transparent 66%),
+      radial-gradient(330px 300px at 8% 62%, rgba(63, 189, 247, 0.1), transparent 68%),
+      linear-gradient(180deg, #fcf8f0 0%, #f6f1e6 56%, #f0e9db 100%);
+  }
+  .board.blend .screen.home-screen {
+    background:
+      radial-gradient(380px 250px at 88% -2%, rgba(224, 116, 82, 0.13), transparent 62%),
+      radial-gradient(350px 260px at -4% 8%, rgba(46, 230, 184, 0.16), transparent 64%),
+      #f5f0e5;
+  }
+  .board.blend .screen.chat-screen {
+    background:
+      radial-gradient(340px 260px at 12% 0%, rgba(46, 230, 184, 0.13), transparent 66%),
+      radial-gradient(330px 280px at 100% 24%, rgba(224, 116, 82, 0.11), transparent 64%),
+      #f5f0e5;
+  }
+  .board.blend .screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(102, 87, 58, .022) 0 1px, transparent 1px 4px),
+      radial-gradient(rgba(102, 87, 58, .045) .6px, transparent .7px);
+    background-size: auto, 8px 8px;
+    opacity: .65;
+  }
+  .board.blend .screen::after { background-image: radial-gradient(rgba(17, 63, 95, .04) 1px, transparent 1px); opacity: .4; }
+  .board.blend .statusbar { color: #20312b; }
+  .board.blend .home-indicator { background: rgba(23, 43, 36, .28); }
+  .board.blend .lock-title, .board.blend .lock-copy h2, .board.blend .unlock-card h3, .board.blend .greet-name, .board.blend .section-title, .board.blend .contact-name, .board.blend .chat-name, .board.blend .file-info b, .board.blend .image-caption b, .board.blend .principle b {
+    font-family: "Noto Serif CJK SC", serif;
+  }
+  .board.blend .lock-title { color: #1d2b28; letter-spacing: 9px; }
+  .board.blend .lock-sub { color: #8f8c7f; }
+  .board.blend .hero-art svg { filter: saturate(1.25) drop-shadow(0 16px 24px rgba(65, 50, 30, .18)); }
+  .board.blend .lock-copy h2 { color: #1d2b28; font-weight: 600; letter-spacing: 1px; }
+  .board.blend .lock-copy h2 .grad-text { background: linear-gradient(100deg, #078d82 0%, #0b7eae 58%, #c25b3f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .board.blend .lock-copy p { color: #6c7268; letter-spacing: .8px; }
+  .board.blend .unlock-card { background: rgba(255, 253, 247, .93); border-color: rgba(70, 65, 48, .14); box-shadow: 0 22px 46px rgba(84, 65, 38, .15), inset 0 1px 0 #fff; }
+  .board.blend .unlock-stamp {
+    position: absolute;
+    right: 17px;
+    top: 16px;
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(217, 92, 60, .78);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: #d95c3c;
+    font-family: "Noto Serif CJK SC", serif;
+    font-size: 15px;
+    font-weight: 700;
+    transform: rotate(5deg);
+    opacity: .9;
+  }
+  .board.blend .unlock-card h3 { color: #1d2b28; }
+  .board.blend .unlock-card .hint { color: #73786e; }
+  .board.blend .pass-field { background: #f4eee2; border-color: #ded5c4; color: #3a4a43; }
+  .board.blend .pass-dots i { background: #9b9a8d; box-shadow: none; }
+  .board.blend .pass-dots i:last-child { background: #0ba091; box-shadow: 0 0 8px rgba(11,160,145,.3); }
+  .board.blend .unlock-btn { color: #fff; background: linear-gradient(135deg, #0fb49f 0%, #0e98c4 58%, #4d7fdd 100%); box-shadow: 0 14px 26px rgba(16, 140, 160, .22), inset 0 1px 0 rgba(255,255,255,.35); }
+  .board.blend .secure-note { color: #7d8278; }
+  .board.blend .greet-small { color: #73786f; }
+  .board.blend .greet-name { color: #1d2b28; font-weight: 600; letter-spacing: .4px; }
+  .board.blend .self-chip { background: rgba(255, 253, 247, .82); border-color: rgba(70, 65, 48, .13); box-shadow: 0 8px 18px rgba(84, 65, 38, .06); }
+  .board.blend .mini-avatar { color: #041310; background: linear-gradient(140deg, #8cf7df, #43c6ff 58%, #8d9bff); }
+  .board.blend .mini-avatar::after { border-color: #fffdf7; background: #3eab8e; }
+  .board.blend .self-meta b { color: #33443d; }
+  .board.blend .self-meta span { color: #888a7e; }
+  .board.blend .icon-btn { background: rgba(255, 253, 247, .84); border-color: rgba(70, 65, 48, .13); color: #52615a; }
+  .board.blend .search-box { background: rgba(255, 253, 247, .86); border-color: rgba(70, 65, 48, .12); color: #8f8e81; box-shadow: 0 8px 18px rgba(84, 65, 38, .05); }
+  .board.blend .search-box .icon { color: #6d786f; }
+  .board.blend .filter-btn { background: rgba(255, 253, 247, .86); border-color: rgba(70, 65, 48, .12); color: #54645c; box-shadow: 0 8px 18px rgba(84, 65, 38, .05); }
+  .board.blend .chip { background: rgba(255, 253, 247, .58); border-color: #ddd4c3; color: #75796f; }
+  .board.blend .chip.active { color: #063b37; border-color: rgba(18, 185, 164, .46); background: linear-gradient(135deg, rgba(46, 230, 184, .88), rgba(63, 189, 247, .76)); box-shadow: 0 6px 14px rgba(20, 150, 160, .16), inset 0 1px 0 rgba(255,255,255,.35); }
+  .board.blend .chip .dot.on { background: #2f9f7d; }
+  .board.blend .chip .dot.warn { background: #d95c3c; }
+  .board.blend .section-title { color: #25352f; font-weight: 600; letter-spacing: .6px; }
+  .board.blend .radar-dot { border-color: rgba(11, 155, 140, .35); }
+  .board.blend .radar-dot::before { background: #0fa99b; box-shadow: 0 0 8px rgba(15,169,155,.5); }
+  .board.blend .section-side { color: #8c8e82; }
+  .board.blend .contact-card { background: rgba(255, 253, 247, .9); border-color: rgba(70, 65, 48, .12); box-shadow: 0 12px 28px rgba(84, 65, 38, .08), inset 0 1px 0 #fff; }
+  .board.blend .contact-card.primary { border-color: rgba(18, 155, 150, .28); background: linear-gradient(145deg, rgba(255,253,247,.96), rgba(238,249,246,.92)); }
+  .board.blend .contact-card.unverified { border-color: rgba(217, 92, 60, .3); background: linear-gradient(145deg, rgba(255,253,247,.96), rgba(253,242,234,.93)); }
+  .board.blend .contact-avatar { border-radius: 15px; color: #fbf6ea; }
+  .board.blend .av-chen { background: linear-gradient(145deg, #3c9884, #18544c); }
+  .board.blend .av-zhou { background: linear-gradient(145deg, #d98a5f, #a04e35); }
+  .board.blend .av-alice { background: linear-gradient(145deg, #7c8ca4, #4d6079); }
+  .board.blend .contact-avatar .status-dot { border-color: #fffdf8; background: #3ea879; }
+  .board.blend .contact-name { color: #1f2f2a; font-weight: 600; }
+  .board.blend .seal { color: #087e73; background: #e2f6f2; border-color: rgba(8, 126, 115, .18); }
+  .board.blend .seal.warn { color: #b45a35; background: #f9ebe2; border-color: rgba(180, 90, 53, .2); }
+  .board.blend .contact-preview { color: #6c7369; }
+  .board.blend .contact-meta { color: #8d8d80; }
+  .board.blend .contact-time { color: #979486; }
+  .board.blend .unread { color: #fff7ec; background: linear-gradient(135deg, #e88762, #d95c3c); box-shadow: 0 4px 12px rgba(217, 92, 60, .22); }
+  .board.blend .tabbar { background: rgba(255, 253, 247, .94); border-color: rgba(70, 65, 48, .14); box-shadow: 0 18px 36px rgba(84, 65, 38, .13), inset 0 1px 0 #fff; }
+  .board.blend .tab { color: #8a8b7e; }
+  .board.blend .tab.active { color: #0b5d56; background: linear-gradient(135deg, rgba(46, 230, 184, .18), rgba(63, 189, 247, .12)); border-color: rgba(18, 160, 175, .22); }
+  .board.blend .tab.active .icon { color: #0a9e91; }
+  .board.blend .chat-name { color: #1d2b28; font-weight: 600; }
+  .board.blend .chat-sub { color: #8b8e81; }
+  .board.blend .chat-avatar { color: #fbf6ea; background: linear-gradient(145deg, #3c9884, #18544c); }
+  .board.blend .chat-avatar::after { border-color: #f6f2e8; background: #3ea879; }
+  .board.blend .security-strip { background: linear-gradient(90deg, rgba(46, 230, 184, .16), rgba(63, 189, 247, .07)); border-color: rgba(12, 155, 143, .2); color: #0a655f; }
+  .board.blend .security-strip .icon { color: #0a9e91; }
+  .board.blend .security-strip .more-link { color: #79877d; }
+  .board.blend .day-divider { color: #959487; }
+  .board.blend .day-divider::before, .board.blend .day-divider::after { background: rgba(70, 75, 60, .13); }
+  .board.blend .bubble.in { color: #33433c; background: rgba(255, 253, 248, .95); border-color: #ddd4c3; box-shadow: 0 7px 18px rgba(87, 68, 40, .07); }
+  .board.blend .bubble.out {
+    color: #f7f1e4;
+    background: linear-gradient(135deg, #1e6a5f 0%, #154d46 58%, #123f3a 100%);
+    border: 1px solid rgba(20, 80, 70, .25);
+    box-shadow: 0 10px 22px rgba(27, 74, 67, .17);
+  }
+  .board.blend .msg-time { color: #949488; }
+  .board.blend .msg-time .ticks { color: #0b9487; }
+  .board.blend .image-card { background: #fffdf8; border-color: #dcd2be; box-shadow: 0 10px 24px rgba(84, 65, 38, .09); }
+  .board.blend .image-caption b { color: #3e4a45; font-weight: 600; }
+  .board.blend .image-caption span { color: #9a9789; }
+  .board.blend .file-card { background: #fffdf8; border-color: #d9cfbb; box-shadow: 0 12px 26px rgba(84, 65, 38, .1); }
+  .board.blend .file-icon { color: #fff7ec; background: linear-gradient(145deg, #e27352, #c34c2f); box-shadow: 0 7px 14px rgba(195, 76, 47, .17); }
+  .board.blend .file-info b { color: #2e3c37; font-weight: 600; }
+  .board.blend .file-info span { color: #8c8f84; }
+  .board.blend .file-percent { color: #d95c3c; }
+  .board.blend .progress-track { background: #eee6d7; }
+  .board.blend .progress-fill { background: linear-gradient(90deg, #d95c3c, #e5a25c); box-shadow: none; }
+  .board.blend .file-foot { color: #9a998c; }
+  .board.blend .file-foot b { color: #4d5a54; }
+  .board.blend .composer { background: rgba(255, 253, 248, .95); border-color: #d8cebb; box-shadow: 0 16px 32px rgba(84, 65, 38, .13), inset 0 1px 0 #fff; }
+  .board.blend .attach-btn { background: #f5efe3; border-color: #e1d8c7; color: #717a72; }
+  .board.blend .input-placeholder { color: #a19f92; }
+  .board.blend .send-btn { color: #ffffff; background: linear-gradient(135deg, #0fb49f, #0e98c4 65%, #4d7fdd); box-shadow: 0 9px 18px rgba(16, 140, 160, .22), inset 0 1px 0 rgba(255,255,255,.3); }
+  .board.blend .principle .num { color: #0a9388; }
+  .board.blend .principle b { color: #2a3b34; font-weight: 600; }
+  .board.blend .principle span { color: #757b71; }
+  .board.blend .palette-note { color: #807e72; }
+  .board.blend .palette-note b { color: #34443e; }
+  .board.blend .swatch { box-shadow: inset 0 0 0 1px rgba(50, 40, 25, .12), 0 5px 12px rgba(84, 65, 38, .12); }
+</style>
+  <link rel="stylesheet" href="./screens.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="logograd" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2ee6b8"/><stop offset=".52" stop-color="#35bdf7"/><stop offset="1" stop-color="#7f90ff"/>
+    </linearGradient>
+    <linearGradient id="orgwhite" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6f8ff"/>
+    </linearGradient>
+    <radialGradient id="orb" cx=".5" cy=".45" r=".55">
+      <stop offset="0" stop-color="#8df8e3" stop-opacity=".95"/>
+      <stop offset=".38" stop-color="#39c9f5" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#778bff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="heroLine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9df8e6" stop-opacity=".8"/><stop offset="1" stop-color="#8e9cff" stop-opacity=".2"/>
+    </linearGradient>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 18-6-6 6-6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19 6v5.1c0 4.5-2.9 7.9-7 9.7-4.1-1.8-7-5.2-7-9.7V6l7-2.8Z"/><path d="m9 12 2.1 2.1L15.4 10"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/><circle cx="12" cy="15.6" r="1.1"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.7 12s3.2-5.4 9.3-5.4S21.3 12 21.3 12s-3.2 5.4-9.3 5.4S2.7 12 2.7 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.3v2.1M12 18.6v2.1M3.3 12h2.1M18.6 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M20 11.4a7.7 7.7 0 0 1-8 7.4 8.4 8.4 0 0 1-3.2-.6L4 20l1.7-4.6A7.4 7.4 0 0 1 4 11.4C4 7.3 7.6 4 12 4s8 3.3 8 7.4Z"/></symbol>
+    <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M7 7h11M14.5 3.8 17.7 7l-3.2 3.2M17 17H6M9.5 20.2 6.3 17l3.2-3.2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="8.6" cy="9.4" r="1.5"/><path d="m4 17 4.6-4.2 3.5 3.1 3-2.8L20 17"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.2 13.8M21 3l-6.9 18-3.9-7.2L3 10Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 .6 7.5"/><path d="M19 3v5h-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></symbol>
+  </defs>
+</svg>
+
+<div class="board light blend screens">
+  <header class="header">
+    <div>
+      <div class="eyebrow">Direction C · Blended System · Light · Screens 04–09</div>
+      <h1>晨羽<span>DAWN FEATHER</span></h1>
+      <div class="subtitle">同一套融合语言的亮色系统页面：暖纸白玻璃、宋体标题、极光青与朱砂印记，在认证、传输、设置与文件场景中保持一致。</div>
+    </div>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="19" fill="url(#logograd)"/>
+        <path d="M52 13 18.5 30.8l12.8 4.2L36 50.5Z" fill="url(#orgwhite)"/>
+        <path d="M52 13 31.3 35 36 50.5Z" fill="#bff3ff" opacity=".78"/>
+        <path d="M10 23.5c7-6.7 15.8-9.2 25-8.6" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="1.5" stroke-dasharray="1 4.2" stroke-linecap="round"/>
+        <circle cx="9.4" cy="24.4" r="1.7" fill="#fff" opacity=".85"/>
+      </svg>
+      <div>
+        <div class="brand-name">飞鸽</div>
+        <div class="brand-sub">FEIGE · INK & FEATHER</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="phones">
+    <div class="phone-wrap">
+        <div class="phone-caption"><b>04 / 身份核对</b><em>VERIFY · SAS CODE</em></div>
+        <div class="phone">
+          <div class="screen chat-screen">
+            <div class="statusbar">
+            <span>23:15</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11"><path d="M1 8.5h2.1v2H1zM5.1 6.2h2.1v4.3H5.1zM9.2 3.8h2.1v6.7H9.2zM13.3 1.4H15v9.1h-1.7z" fill="currentColor"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12"><path d="M8 10.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4ZM4.3 6.6a5.2 5.2 0 0 1 7.4 0M2 4.2a8.5 8.5 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <svg width="24" height="11" viewBox="0 0 25 12"><rect x=".7" y=".7" width="21" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="15.5" height="7.2" rx="1.7" fill="currentColor"/><rect x="22.6" y="4" width="1.8" height="4" rx=".9" fill="currentColor" fill-opacity=".5"/></svg>
+            </div>
+          </div>
+          <div class="chat-head">
+            <div class="icon-btn"><svg class="icon sm"><use href="#i-chevron-left"/></svg></div>
+            <div class="chat-avatar">陈</div>
+            <div class="chat-id">
+              <div class="chat-name-row">
+                <span class="chat-name">陈一鸣</span>
+                <span class="seal"><svg class="icon"><use href="#i-shield"/></svg>已认证</span>
+              </div>
+              <div class="chat-sub">2N4T-ED7D-ROOX · 直连</div>
+            </div>
+            <div class="icon-btn"><svg class="icon sm"><use href="#i-more"/></svg></div>
+          </div>
+          <div class="security-strip">
+            <svg class="icon xs"><use href="#i-shield"/></svg>
+            端到端加密 · 已核验 6 位安全码
+            <span class="more-link">详情</span>
+          </div>
+          <div class="messages">
+            <div class="day-divider">今天 23:12</div>
+            <div class="msg-row in">
+              <div class="bubble in">新版品牌素材整理好了吗？</div>
+              <div class="msg-time">23:09</div>
+            </div>
+            <div class="msg-row out">
+              <div class="bubble out">整理好了，稍后把文件夹发你。</div>
+              <div class="msg-time">23:12 <span class="ticks">✓✓</span></div>
+            </div>
+          </div>
+          <div class="s-mask">
+            <div class="s-sheet">
+              <div class="s-grab"></div>
+              <div class="s-verify-stamp"><svg class="icon"><use href="#i-shield"/></svg></div>
+              <div class="s-kicker">IDENTITY CHECK · 6-DIGIT CODE</div>
+              <div class="s-sheet-title">核对安全码</div>
+              <div class="s-sheet-sub">与 陈一鸣 核对以下 6 位数字</div>
+              <div class="s-verify-desc">请通过当面、电话或另一个可信渠道与对方核对。确认一致后，双方都点击“确认一致”。</div>
+              <div class="s-code-row">
+                <div class="s-code-box">2</div><div class="s-code-box">8</div><div class="s-code-box">4</div>
+                <div class="s-code-box">7</div><div class="s-code-box">1</div><div class="s-code-box">6</div>
+              </div>
+              <div class="s-confirm-chip"><svg class="icon"><use href="#i-check"/></svg>对方已确认</div>
+              <div class="s-actions">
+                <div class="s-btn-ghost">取消</div>
+                <div class="s-btn-primary">确认一致 <svg class="icon xs"><use href="#i-check"/></svg></div>
+              </div>
+              <div class="s-verify-note">当前为临时加密会话 · 确认后将保存长期认证密钥</div>
+            </div>
+          </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    <div class="phone-wrap">
+        <div class="phone-caption"><b>05 / 传输中心</b><em>TRANSFERS · ACTIVE + HISTORY</em></div>
+        <div class="phone">
+          <div class="screen home-screen">
+            <div class="statusbar">
+            <span>23:15</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11"><path d="M1 8.5h2.1v2H1zM5.1 6.2h2.1v4.3H5.1zM9.2 3.8h2.1v6.7H9.2zM13.3 1.4H15v9.1h-1.7z" fill="currentColor"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12"><path d="M8 10.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4ZM4.3 6.6a5.2 5.2 0 0 1 7.4 0M2 4.2a8.5 8.5 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <svg width="24" height="11" viewBox="0 0 25 12"><rect x=".7" y=".7" width="21" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="15.5" height="7.2" rx="1.7" fill="currentColor"/><rect x="22.6" y="4" width="1.8" height="4" rx=".9" fill="currentColor" fill-opacity=".5"/></svg>
+            </div>
+          </div>
+          <div class="s-page-head">
+            <div>
+              <div class="s-kicker">TRANSFER CENTER</div>
+              <div class="s-page-title">传输中心</div>
+              <div class="s-page-sub">2 个进行中 · 12 个已完成</div>
+            </div>
+            <div class="s-icon-btn"><svg class="icon sm"><use href="#i-sliders"/></svg></div>
+          </div>
+          <div class="s-section-head"><div class="s-section-title">进行中</div><div class="s-section-link">全部暂停</div></div>
+          <div class="s-transfer-list">
+            <div class="s-transfer-card">
+              <div class="s-transfer-head">
+                <div class="s-file-tile"><svg class="icon sm"><use href="#i-file"/></svg></div>
+                <div class="s-transfer-main">
+                  <div class="s-transfer-name">品牌素材 2026</div>
+                  <div class="s-transfer-meta">发送给 陈一鸣 · 3 个文件 · 6.95 MB</div>
+                </div>
+                <div class="s-transfer-pct">76%</div>
+              </div>
+              <div class="s-progress-track"><div class="s-progress-fill" style="width:76%"></div></div>
+              <div class="s-transfer-foot"><span>传输中 · <b>5.3 / 6.9 MB</b></span><span>1.8 MB/s · 剩余 1 秒</span></div>
+            </div>
+            <div class="s-transfer-card">
+              <div class="s-transfer-head">
+                <div class="s-file-tile jade"><svg class="icon sm"><use href="#i-image"/></svg></div>
+                <div class="s-transfer-main">
+                  <div class="s-transfer-name">品牌主视觉 · 提案</div>
+                  <div class="s-transfer-meta">来自 周可盈 · 图片 · 1.8 MB</div>
+                </div>
+                <div class="s-transfer-pct">42%</div>
+              </div>
+              <div class="s-progress-track"><div class="s-progress-fill warm" style="width:42%"></div></div>
+              <div class="s-transfer-foot"><span>接收中 · <b>0.8 / 1.8 MB</b></span><span>920 KB/s</span></div>
+            </div>
+          </div>
+          <div class="s-section-head"><div class="s-section-title">最近完成</div><div class="s-section-link">查看全部</div></div>
+          <div class="s-recent-list">
+            <div class="s-recent-row">
+              <div class="s-recent-icon"><svg class="icon sm"><use href="#i-file"/></svg></div>
+              <div class="s-recent-main"><div class="s-recent-name">设计规范 v2.pdf</div><div class="s-recent-meta">来自 陈一鸣 · 2.4 MB</div></div>
+              <div class="s-recent-time">23:08</div>
+              <div class="s-check-dot"><svg class="icon xs"><use href="#i-check"/></svg></div>
+            </div>
+<div class="s-recent-row">
+              <div class="s-recent-icon"><svg class="icon sm"><use href="#i-image"/></svg></div>
+              <div class="s-recent-main"><div class="s-recent-name">品牌主视觉.png</div><div class="s-recent-meta">来自 周可盈 · 1.8 MB</div></div>
+              <div class="s-recent-time">23:05</div>
+              <div class="s-check-dot"><svg class="icon xs"><use href="#i-check"/></svg></div>
+            </div>
+<div class="s-recent-row">
+              <div class="s-recent-icon"><svg class="icon sm"><use href="#i-file"/></svg></div>
+              <div class="s-recent-main"><div class="s-recent-name">字体授权说明.txt</div><div class="s-recent-meta">发送给 Alice · 42 KB</div></div>
+              <div class="s-recent-time">22:56</div>
+              <div class="s-check-dot"><svg class="icon xs"><use href="#i-check"/></svg></div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><svg class="icon sm"><use href="#i-message"/></svg>消息</div>
+            <div class="tab active"><svg class="icon sm"><use href="#i-transfer"/></svg>传输</div>
+            <div class="tab"><svg class="icon sm"><use href="#i-settings"/></svg>设置</div>
+          </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    <div class="phone-wrap">
+        <div class="phone-caption"><b>06 / 设置与主题</b><em>SETTINGS · APPEARANCE</em></div>
+        <div class="phone">
+          <div class="screen home-screen">
+            <div class="statusbar">
+            <span>23:15</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11"><path d="M1 8.5h2.1v2H1zM5.1 6.2h2.1v4.3H5.1zM9.2 3.8h2.1v6.7H9.2zM13.3 1.4H15v9.1h-1.7z" fill="currentColor"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12"><path d="M8 10.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4ZM4.3 6.6a5.2 5.2 0 0 1 7.4 0M2 4.2a8.5 8.5 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <svg width="24" height="11" viewBox="0 0 25 12"><rect x=".7" y=".7" width="21" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="15.5" height="7.2" rx="1.7" fill="currentColor"/><rect x="22.6" y="4" width="1.8" height="4" rx=".9" fill="currentColor" fill-opacity=".5"/></svg>
+            </div>
+          </div>
+          <div class="s-settings-head">
+            <div class="s-icon-btn"><svg class="icon sm"><use href="#i-chevron-left"/></svg></div>
+            <div class="s-settings-title">设置</div>
+            <div class="s-save-pill">保存</div>
+          </div>
+          <div class="s-settings-body">
+            <div class="s-card s-settings-card">
+              <div class="s-profile-row">
+                <div class="s-profile-avatar">林</div>
+                <div class="s-profile-main">
+                  <div class="s-profile-name">林小满</div>
+                  <div class="s-profile-sub">2N4T-ED7D-ROOX · 本机身份</div>
+                </div>
+                <svg class="icon sm" style="color:var(--s-faint)"><use href="#i-arrow-right"/></svg>
+              </div>
+            </div>
+            <div class="s-card s-settings-card">
+              <div class="s-card-label">外观主题 <span>跟随系统可自动切换</span></div>
+              <div class="s-theme-seg">
+                <div class="s-theme-opt"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></svg>跟随系统</div>
+<div class="s-theme-opt active"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>浅色</div>
+<div class="s-theme-opt"><svg class="icon" viewBox="0 0 24 24"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></svg>深色</div>
+              </div>
+              <div class="s-theme-hint">深色与浅色使用同一套布局与语义色，切换后立即生效。</div>
+            </div>
+            <div class="s-card s-settings-card">
+              <div class="s-card-label">个人资料</div>
+              <div class="s-setting-row"><span class="label">我的昵称</span><span class="value">林小满</span></div>
+              <div class="s-setting-row"><span class="label">服务端口</span><span class="value mono">24250</span></div>
+              <div class="s-setting-row"><span class="label">接收目录</span><span class="value mono">/files/received</span></div>
+            </div>
+            <div class="s-card s-settings-card">
+              <div class="s-card-label">发现与连接</div>
+              <div class="s-setting-row"><span class="label">在线</span><span class="s-switch on"></span></div>
+              <div class="s-setting-row"><span class="label">自动接收文件</span><span class="s-switch"></span></div>
+              <div class="s-setting-row"><span class="label">局域网发现</span><span class="s-switch on"></span></div>
+              <div class="s-setting-row"><span class="label">通过 Hub 发现同事<small>ws://10.22.0.8:8787</small></span><span class="s-switch on"></span></div>
+            </div>
+            <div class="s-danger-btn"><svg class="icon sm"><use href="#i-lock"/></svg>锁定并停止网络</div>
+            <div class="s-settings-foot">飞鸽 Android · 协议 v6 · 端到端加密</div>
+          </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    <div class="phone-wrap">
+        <div class="phone-caption"><b>07 / 正在发现</b><em>EMPTY · LAN DISCOVERY</em></div>
+        <div class="phone">
+          <div class="screen home-screen">
+            <div class="statusbar">
+            <span>23:15</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11"><path d="M1 8.5h2.1v2H1zM5.1 6.2h2.1v4.3H5.1zM9.2 3.8h2.1v6.7H9.2zM13.3 1.4H15v9.1h-1.7z" fill="currentColor"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12"><path d="M8 10.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4ZM4.3 6.6a5.2 5.2 0 0 1 7.4 0M2 4.2a8.5 8.5 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <svg width="24" height="11" viewBox="0 0 25 12"><rect x=".7" y=".7" width="21" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="15.5" height="7.2" rx="1.7" fill="currentColor"/><rect x="22.6" y="4" width="1.8" height="4" rx=".9" fill="currentColor" fill-opacity=".5"/></svg>
+            </div>
+          </div>
+          <div class="home-top">
+            <div class="home-head">
+              <div>
+                <div class="greet-small">晚上好</div>
+                <div class="greet-name">林小满</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="self-chip">
+                  <div class="mini-avatar">林</div>
+                  <div class="self-meta"><b>本机在线</b><span>192.168.31.102</span></div>
+                </div>
+                <div class="icon-btn"><svg class="icon sm"><use href="#i-settings"/></svg></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-empty-wrap">
+            <div class="s-radar-art">
+              <svg viewBox="0 0 276 240">
+                <circle cx="138" cy="112" r="86" fill="url(#orb)" opacity=".74"/>
+                <circle cx="138" cy="112" class="s-radar-ring" r="76"/>
+                <circle cx="138" cy="112" class="s-radar-ring soft" r="98"/>
+                <circle cx="138" cy="112" class="s-radar-ring warm" r="56" style="opacity:.5"/>
+                <path class="s-radar-path" d="M24 184C75 174 92 112 134 92c35-17 61 3 94-25 15-13 24-29 37-38"/>
+                <circle cx="26" cy="183" r="3" class="s-radar-node warm"/>
+                <circle cx="26" cy="183" r="9" class="s-radar-ring warm" style="opacity:.55"/>
+                <circle cx="216" cy="62" r="2.6" class="s-radar-node"/>
+                <circle cx="216" cy="62" r="8" class="s-radar-ring"/>
+                <circle cx="76" cy="132" r="1.9" class="s-radar-node" opacity=".7"/>
+                <circle cx="182" cy="170" r="1.7" class="s-radar-node warm" opacity=".65"/>
+                <g transform="translate(66 56) rotate(8)">
+                  <path class="s-radar-plane-main" d="M108 8 8 58l42 13 21 40Z"/>
+                  <path class="s-radar-plane-fold" d="M108 8 50 71l21 40Z"/>
+                  <path class="s-radar-plane-tail" d="M8 58 50 71l-6 22Z"/>
+                </g>
+                <g transform="translate(205 132) rotate(-12)">
+                  <circle class="s-radar-postmark" cx="0" cy="0" r="22" stroke-width="1"/>
+                  <circle class="s-radar-postmark" cx="0" cy="0" r="16" stroke-width=".7" stroke-dasharray="1 4"/>
+                  <path class="s-radar-postmark-line" d="M-9 -5h18M-9 0h11M-9 5h15" stroke-width=".9"/>
+                </g>
+                <g class="s-radar-path" opacity=".55">
+                  <path d="M40 52c3-5 7-5 10 0M44 61c4-6 9-6 13 0"/>
+                  <path d="M202 196c3-5 7-5 10 0M206 205c4-6 9-6 13 0"/>
+                </g>
+              </svg>
+            </div>
+            <div class="s-empty-title">正在寻找同一网络的同事</div>
+            <div class="s-empty-desc">确保双方连接同一 Wi-Fi，并在设置中启用局域网发现；也可以配置 Hub 进行跨网段发现。</div>
+            <div class="s-source-row">
+              <span class="s-source-chip"><i></i>局域网发现中</span>
+              <span class="s-source-chip hub"><i></i>Hub 已连接</span>
+            </div>
+            <div class="s-empty-actions">
+              <div class="s-btn-primary"><svg class="icon sm"><use href="#i-refresh"/></svg>刷新发现</div>
+              <div class="s-btn-ghost"><svg class="icon sm"><use href="#i-sliders"/></svg>配置 Hub</div>
+            </div>
+            <div class="s-empty-tip"><svg class="icon xs"><use href="#i-shield"/></svg>同一局域网会自动出现在这里，无需输入 IP</div>
+            <div class="s-empty-note">无需账号 · 不经过云端 · 端到端加密</div>
+          </div>
+          <div class="tabbar">
+            <div class="tab active"><svg class="icon sm"><use href="#i-message"/></svg>消息</div>
+            <div class="tab"><svg class="icon sm"><use href="#i-transfer"/></svg>传输</div>
+            <div class="tab"><svg class="icon sm"><use href="#i-settings"/></svg>设置</div>
+          </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    <div class="phone-wrap">
+        <div class="phone-caption"><b>08 / 文件接收确认</b><em>FILE OFFER · ACCEPT / DECLINE</em></div>
+        <div class="phone">
+          <div class="screen chat-screen">
+            <div class="statusbar">
+            <span>23:15</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11"><path d="M1 8.5h2.1v2H1zM5.1 6.2h2.1v4.3H5.1zM9.2 3.8h2.1v6.7H9.2zM13.3 1.4H15v9.1h-1.7z" fill="currentColor"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12"><path d="M8 10.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4ZM4.3 6.6a5.2 5.2 0 0 1 7.4 0M2 4.2a8.5 8.5 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <svg width="24" height="11" viewBox="0 0 25 12"><rect x=".7" y=".7" width="21" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="15.5" height="7.2" rx="1.7" fill="currentColor"/><rect x="22.6" y="4" width="1.8" height="4" rx=".9" fill="currentColor" fill-opacity=".5"/></svg>
+            </div>
+          </div>
+          <div class="chat-head">
+            <div class="icon-btn"><svg class="icon sm"><use href="#i-chevron-left"/></svg></div>
+            <div class="chat-avatar">陈</div>
+            <div class="chat-id">
+              <div class="chat-name-row">
+                <span class="chat-name">陈一鸣</span>
+                <span class="seal"><svg class="icon"><use href="#i-shield"/></svg>已认证</span>
+              </div>
+              <div class="chat-sub">2N4T-ED7D-ROOX · 直连</div>
+            </div>
+            <div class="icon-btn"><svg class="icon sm"><use href="#i-more"/></svg></div>
+          </div>
+          <div class="security-strip">
+            <svg class="icon xs"><use href="#i-shield"/></svg>
+            端到端加密 · 已核验 6 位安全码
+            <span class="more-link">详情</span>
+          </div>
+          <div class="messages">
+            <div class="day-divider">今天 23:14</div>
+            <div class="msg-row out">
+              <div class="bubble out">文件已打包好，请查收。</div>
+              <div class="msg-time">23:13 <span class="ticks">✓✓</span></div>
+            </div>
+            <div class="msg-row in">
+              <div class="bubble in">设计稿发你，方便接收一下吗？</div>
+              <div class="msg-time">23:14</div>
+            </div>
+            <div class="msg-row in">
+              <div class="s-offer-card">
+                <div class="s-offer-head">
+                  <div class="s-file-tile"><svg class="icon sm"><use href="#i-file"/></svg></div>
+                  <div class="s-offer-main">
+                    <div class="s-offer-name">品牌规范 2026.pdf</div>
+                    <div class="s-offer-meta">PDF 文档 · 4.2 MB</div>
+                  </div>
+                </div>
+                <div class="s-offer-divider"></div>
+                <div class="s-offer-info">
+                  <span>来自 陈一鸣 · 1 个文件</span>
+                  <span class="s-offer-status">等待接收</span>
+                </div>
+                <div class="s-offer-actions">
+                  <div class="s-btn-primary"><svg class="icon xs"><use href="#i-check"/></svg>接收</div>
+                  <div class="s-btn-ghost">拒绝</div>
+                </div>
+                <div class="s-offer-note">接收后将保存到 /files/received</div>
+              </div>
+              <div class="msg-time">23:14</div>
+            </div>
+          </div>
+          <div class="composer-wrap">
+            <div class="composer">
+              <div class="attach-btn"><svg class="icon sm"><use href="#i-image"/></svg></div>
+              <div class="attach-btn"><svg class="icon sm"><use href="#i-file"/></svg></div>
+              <div class="input-placeholder">写点什么…</div>
+              <div class="send-btn"><svg class="icon sm"><use href="#i-send"/></svg></div>
+            </div>
+          </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    <div class="phone-wrap">
+        <div class="phone-caption"><b>09 / 身份与别名</b><em>IDENTITY · LOCAL ALIAS</em></div>
+        <div class="phone">
+          <div class="screen chat-screen">
+            <div class="statusbar">
+            <span>23:15</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11"><path d="M1 8.5h2.1v2H1zM5.1 6.2h2.1v4.3H5.1zM9.2 3.8h2.1v6.7H9.2zM13.3 1.4H15v9.1h-1.7z" fill="currentColor"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12"><path d="M8 10.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4ZM4.3 6.6a5.2 5.2 0 0 1 7.4 0M2 4.2a8.5 8.5 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <svg width="24" height="11" viewBox="0 0 25 12"><rect x=".7" y=".7" width="21" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="2.4" y="2.4" width="15.5" height="7.2" rx="1.7" fill="currentColor"/><rect x="22.6" y="4" width="1.8" height="4" rx=".9" fill="currentColor" fill-opacity=".5"/></svg>
+            </div>
+          </div>
+          <div class="chat-head">
+            <div class="icon-btn"><svg class="icon sm"><use href="#i-chevron-left"/></svg></div>
+            <div class="chat-avatar">陈</div>
+            <div class="chat-id">
+              <div class="chat-name-row">
+                <span class="chat-name">陈一鸣</span>
+                <span class="seal"><svg class="icon"><use href="#i-shield"/></svg>已认证</span>
+              </div>
+              <div class="chat-sub">2N4T-ED7D-ROOX · 直连</div>
+            </div>
+            <div class="icon-btn"><svg class="icon sm"><use href="#i-more"/></svg></div>
+          </div>
+          <div class="security-strip">
+            <svg class="icon xs"><use href="#i-shield"/></svg>
+            端到端加密 · 已核验 6 位安全码
+            <span class="more-link">详情</span>
+          </div>
+          <div class="messages">
+            <div class="day-divider">今天 23:12</div>
+            <div class="msg-row in"><div class="bubble in">晚上好！新版品牌素材整理好了吗？</div><div class="msg-time">23:09</div></div>
+            <div class="msg-row out"><div class="bubble out">整理好了，稍后把文件夹发你。</div><div class="msg-time">23:12 <span class="ticks">✓✓</span></div></div>
+          </div>
+          <div class="s-mask">
+            <div class="s-sheet">
+              <div class="s-grab"></div>
+              <div class="s-identity-top">
+                <div class="s-identity-avatar">陈</div>
+                <div class="s-identity-name">陈一鸣 <span class="seal"><svg class="icon"><use href="#i-shield"/></svg>已认证</span></div>
+                <div class="s-identity-fp">2N4T-ED7D-ROOX · 身份指纹已核验</div>
+              </div>
+              <div class="s-sheet-divider"></div>
+              <div class="s-alias-label">本地别名 <span>仅保存在本机</span></div>
+              <div class="s-alias-field">陈一鸣 · 设计组<span class="caret"></span></div>
+              <div class="s-alias-help">别名只保存在本机，用于区分已认证的联系人。</div>
+              <div class="s-alias-actions">
+                <div class="s-btn-ghost">取消</div>
+                <div class="s-btn-primary">保存别名</div>
+              </div>
+              <div class="s-link-row">
+                <div class="s-link-pill danger">解除认证</div>
+                <div class="s-link-pill">重置本机配对</div>
+              </div>
+              <div class="s-verify-note">解除认证后需要重新核对 6 位安全码</div>
+            </div>
+          </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+  </section>
+
+  <footer class="footer">
+    <div class="principles">
+      <div class="principle"><div class="num">01 / LIGHT</div><b>光影层次</b><span>冷雾玻璃与极光渐变，保留轻盈的科技感</span></div>
+      <div class="principle"><div class="num">02 / PAPER</div><b>信笺触感</b><span>暖纸白、细边框与宋体标题，增加手写温度</span></div>
+      <div class="principle"><div class="num">03 / SEAL</div><b>朱砂印记</b><span>邮戳、印章与航迹成为认证与品牌的视觉锚点</span></div>
+      <div class="principle"><div class="num">04 / ADAPT</div><b>双主题同源</b><span>同一结构、同一语义色，dark / light 自动适配</span></div>
+    </div>
+    <div class="palette">
+      <div class="swatch-group">
+        <div class="swatch" style="background:#f5f0e5" title="#F5F0E5"></div>
+        <div class="swatch" style="background:#1d2b28" title="#1D2B28"></div>
+        <div class="swatch" style="background:#12b9a4" title="#12B9A4"></div>
+        <div class="swatch" style="background:#d95c3c" title="#D95C3C"></div>
+        <div class="swatch" style="background:#c5a46e" title="#C5A46E"></div>
+        <div class="swatch" style="background:#3ea9df" title="#3EA9DF"></div>
+      </div>
+      <div class="palette-note"><b>DAWN FEATHER</b><br>暖纸白 / 墨绿 / 极光青 / 朱砂 / 哑金 / 天蓝</div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

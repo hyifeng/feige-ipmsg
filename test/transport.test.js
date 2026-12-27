@@ -10,9 +10,9 @@ const assert = require('node:assert');
 const path = require('node:path');
 const { EventEmitter } = require('node:events');
 
-const { FeigeNode, PeerRegistry } = require('../src/main/network');
-const { CompositeTransport } = require('../src/main/network/transport');
-const { createIdentity } = require('../src/shared/protocol');
+const { FeigeNode, PeerRegistry } = require('../apps/desktop/src/main/network');
+const { CompositeTransport } = require('../packages/core/src/network/transport');
+const { createIdentity } = require('@feige/protocol');
 
 class FakeTransport extends EventEmitter {
   constructor() {

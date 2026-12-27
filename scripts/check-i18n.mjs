@@ -6,10 +6,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 
-const rendererZh = (await import(pathToFileURL(path.join(ROOT, 'src/renderer/js/i18n/locales/zh-CN.mjs')))).default;
-const rendererEn = (await import(pathToFileURL(path.join(ROOT, 'src/renderer/js/i18n/locales/en.mjs')))).default;
-const mainZh = require(path.join(ROOT, 'src/main/i18n/locales/zh-CN.js'));
-const mainEn = require(path.join(ROOT, 'src/main/i18n/locales/en.js'));
+const rendererZh = (await import(pathToFileURL(path.join(ROOT, 'apps/desktop/src/renderer/js/i18n/locales/zh-CN.mjs')))).default;
+const rendererEn = (await import(pathToFileURL(path.join(ROOT, 'apps/desktop/src/renderer/js/i18n/locales/en.mjs')))).default;
+const mainZh = require(path.join(ROOT, 'packages/i18n/src/locales/zh-CN.js'));
+const mainEn = require(path.join(ROOT, 'packages/i18n/src/locales/en.js'));
 
 const CJK = /[\u3400-\u9fff]/;
 const errors = [];
@@ -101,17 +101,20 @@ function checkUsage(name, catalog, keys) {
 checkCatalog('renderer', rendererZh, rendererEn);
 checkCatalog('main', mainZh, mainEn);
 
-const rendererFiles = walk(path.join(ROOT, 'src/renderer'), (file) => file.endsWith('.js') && !file.includes(`${path.sep}i18n${path.sep}`));
+const rendererFiles = walk(path.join(ROOT, 'apps/desktop/src/renderer'), (file) => file.endsWith('.js') && !file.includes(`${path.sep}i18n${path.sep}`));
 const rendererKeys = new Set();
 for (const file of rendererFiles) {
   for (const key of collectKeys(fs.readFileSync(file, 'utf8'))) rendererKeys.add(key);
 }
-const html = fs.readFileSync(path.join(ROOT, 'src/renderer/index.html'), 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'apps/desktop/src/renderer/index.html'), 'utf8');
 for (const match of html.matchAll(/data-i18n(?:-title|-placeholder|-aria-label)?="([^"]*)"/g)) rendererKeys.add(match[1]);
 if (/data-i18n-html/.test(html)) errors.push('renderer: data-i18n-html is not allowed; split markup into separate elements');
 checkUsage('renderer', rendererEn, rendererKeys);
 
-const mainFiles = walk(path.join(ROOT, 'src/main'), (file) => file.endsWith('.js') && !file.includes(`${path.sep}i18n${path.sep}locales${path.sep}`));
+const mainFiles = [
+  ...walk(path.join(ROOT, 'packages/core/src'), (file) => file.endsWith('.js')),
+  ...walk(path.join(ROOT, 'apps/desktop/src/main'), (file) => file.endsWith('.js') && !file.includes(`${path.sep}i18n${path.sep}`)),
+];
 const mainKeys = new Set();
 for (const file of mainFiles) {
   for (const key of collectKeys(fs.readFileSync(file, 'utf8'))) mainKeys.add(key);

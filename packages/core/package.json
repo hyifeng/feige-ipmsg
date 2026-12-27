@@ -1,0 +1,12 @@
+{
+  "name": "@feige/core",
+  "version": "2.1.1",
+  "private": true,
+  "description": "飞鸽平台无关核心：发现、加密会话、消息与文件传输状态机",
+  "main": "src/index.js",
+  "dependencies": {
+    "@feige/i18n": "1.0.0",
+    "@feige/protocol": "6.0.0",
+    "buffer": "^6.0.3"
+  }
+}

@@ -7,15 +7,15 @@ const fsp = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 
-const { createIdentity, exportPrivateKey, DEFAULT_PORT } = require('../src/shared/protocol');
-const { LocalPass, validatePass } = require('../src/main/security/local-pass');
-const { AAD, isEnvelope, encryptJson } = require('../src/main/security/local-crypto');
-const { AutoUnlockStore } = require('../src/main/security/auto-unlock');
-const { loadOrCreateIdentity } = require('../src/main/app/identity');
-const { defaultSettings, loadSettings, saveSettings } = require('../src/main/app/settings');
-const { ContactsStore } = require('../src/main/contacts');
-const { HistoryStore } = require('../src/main/history');
-const { SecurePairingStore } = require('../src/main/secure/pairing-store');
+const { createIdentity, exportPrivateKey, DEFAULT_PORT } = require('@feige/protocol');
+const { LocalPass, validatePass } = require('../apps/desktop/src/main/security/local-pass');
+const { AAD, isEnvelope, encryptJson } = require('../apps/desktop/src/main/security/local-crypto');
+const { AutoUnlockStore } = require('../apps/desktop/src/main/security/auto-unlock');
+const { loadOrCreateIdentity } = require('../apps/desktop/src/main/app/identity');
+const { defaultSettings, loadSettings, saveSettings } = require('../apps/desktop/src/main/app/settings');
+const { ContactsStore } = require('../apps/desktop/src/main/contacts');
+const { HistoryStore } = require('../apps/desktop/src/main/history');
+const { SecurePairingStore } = require('../apps/desktop/src/main/secure/pairing-store');
 
 const PASSWORD = 'correct horse battery';
 const NEW_PASSWORD = 'new correct horse battery';

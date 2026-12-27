@@ -1,0 +1,7 @@
+{
+  "name": "@feige/i18n",
+  "version": "1.0.0",
+  "private": true,
+  "description": "飞鸽共享文案与语言选择",
+  "main": "src/index.js"
+}
