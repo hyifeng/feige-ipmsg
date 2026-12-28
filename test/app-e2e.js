@@ -338,7 +338,20 @@ async function main() {
         return false;
       }
     }, 'B 收到图片');
-    console.log('✓ 真实 App 图片');
+    await waitFor(async () => {
+      const result = await history(b, aPeerForB.key);
+      const image = result.messages.find((message) => message.kind === 'image');
+      return !!image && typeof image.thumb === 'string' && image.thumb.startsWith('data:image/');
+    }, 'B 保存图片缩略图');
+    await b.cdp.eval(`(() => {
+      const peer = [...document.querySelectorAll('[data-peer]')].find((node) => node.dataset.peer === ${JSON.stringify(aPeerForB.key)});
+      if (peer) peer.click();
+    })()`);
+    await waitFor(async () => b.cdp.eval(`(() => {
+      const image = document.querySelector('.image-msg img[data-image-open]');
+      return !!image && (image.getAttribute('src') || '').startsWith('data:image/');
+    })()`), 'B 图片消息显示缩略图');
+    console.log('✓ 真实 App 图片 / 缩略图');
 
     await a.cdp.eval(`window.feige.sendPaths(${JSON.stringify(bPeerForA.key)}, ${JSON.stringify([filePath])}, 'real-file')`);
     await waitFor(async () => {

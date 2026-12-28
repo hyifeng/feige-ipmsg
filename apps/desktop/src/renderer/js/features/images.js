@@ -51,17 +51,114 @@ function imageStatus(message) {
   return { state: stateValue, percent, label, short, error: stateValue === 'error' };
 }
 
+const thumbnailCache = new Map();
+const thumbnailPromises = new Map();
+const thumbnailFailed = new Set();
+
+function thumbnailSourceFor(message, status) {
+  const source = imagePath(message);
+  if (!source) return '';
+  if (message.direction === 'out') return source;
+  return status.state === 'done' ? source : '';
+}
+
+function loadImageThumbnail(filePath) {
+  if (!filePath) return Promise.resolve('');
+  if (thumbnailCache.has(filePath)) return Promise.resolve(thumbnailCache.get(filePath));
+  if (thumbnailFailed.has(filePath)) return Promise.resolve('');
+  if (!thumbnailPromises.has(filePath)) {
+    const request = window.feige && typeof window.feige.imageThumbnail === 'function'
+      ? window.feige.imageThumbnail(filePath)
+      : Promise.resolve('');
+    const promise = Promise.resolve(request)
+      .then((dataUrl) => {
+        const value = typeof dataUrl === 'string' ? dataUrl : '';
+        if (value) thumbnailCache.set(filePath, value);
+        else thumbnailFailed.add(filePath);
+        return value;
+      })
+      .catch(() => {
+        thumbnailFailed.add(filePath);
+        return '';
+      })
+      .finally(() => {
+        thumbnailPromises.delete(filePath);
+      });
+    thumbnailPromises.set(filePath, promise);
+  }
+  return thumbnailPromises.get(filePath);
+}
+
+function applyImageThumbnail(image, dataUrl) {
+  if (!image || !dataUrl) return;
+  image.src = dataUrl;
+  image.classList.remove('image-thumb-lazy');
+  delete image.dataset.imageThumbLoading;
+}
+
+function replaceWithThumbnailPlaceholder(image) {
+  if (!image || !image.parentNode) return;
+  const placeholder = document.createElement('div');
+  placeholder.className = 'image-placeholder';
+  const open = image.getAttribute('data-image-open');
+  if (open) placeholder.setAttribute('data-image-open', open);
+  placeholder.innerHTML = `<span class="ico">${icon('image', 30)}</span><small>${escapeHtml(t('image.error.thumbnailFailed'))}</small>`;
+  image.replaceWith(placeholder);
+}
+
+function hydrateImageThumbnails(root = document) {
+  if (!root || !document) return;
+  const scope = root.querySelectorAll ? root : document;
+  const images = [...scope.querySelectorAll('img[data-image-thumb]')];
+  if (root.nodeType === 1 && root.matches && root.matches('img[data-image-thumb]')) {
+    images.unshift(root);
+  }
+  for (const image of images) {
+    if (!image.isConnected) continue;
+    if (image.getAttribute('src')) continue;
+    const filePath = image.dataset.imageThumb || '';
+    if (!filePath || image.dataset.imageThumbLoading === '1') continue;
+    const cached = thumbnailCache.get(filePath);
+    if (cached) {
+      applyImageThumbnail(image, cached);
+      continue;
+    }
+    if (thumbnailFailed.has(filePath)) {
+      replaceWithThumbnailPlaceholder(image);
+      continue;
+    }
+    image.dataset.imageThumbLoading = '1';
+    loadImageThumbnail(filePath).then((dataUrl) => {
+      if (!image.isConnected) return;
+      if (dataUrl) applyImageThumbnail(image, dataUrl);
+      else replaceWithThumbnailPlaceholder(image);
+    });
+  }
+}
+
 function imageMessageHtml(message) {
   const status = imageStatus(message);
   const name = message.name || t('common.image');
   const size = Number(message.size) || (state.transfers.get(message.transferId)?.totalBytes) || 0;
   const thumb = typeof message.thumb === 'string' ? message.thumb : '';
-  const canOpen = imagePath(message) || thumb;
+  const source = imagePath(message);
+  const lazySource = thumbnailSourceFor(message, status);
+  const cached = lazySource ? thumbnailCache.get(lazySource) || '' : '';
+  const displayThumb = thumb || cached;
+  const canOpen = source || displayThumb;
   const openAttr = canOpen ? 'data-image-open="1"' : '';
   const active = status.state === 'active' || status.state === 'waiting';
-  const imageTag = thumb
-    ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(name)}" ${openAttr} loading="lazy" />`
-    : `<div class="image-placeholder" ${openAttr}><span class="ico">${icon('image', 30)}</span><small>${imagePath(message) ? t('image.placeholder.click') : t('image.placeholder.afterReceive')}</small></div>`;
+  let imageTag;
+  if (displayThumb) {
+    imageTag = `<img src="${escapeHtml(displayThumb)}" alt="${escapeHtml(name)}" ${openAttr} loading="lazy" />`;
+  } else if (lazySource && !thumbnailFailed.has(lazySource)) {
+    imageTag = `<img class="image-thumb-lazy" data-image-thumb="${escapeHtml(lazySource)}" alt="${escapeHtml(name)}" ${openAttr} loading="lazy" />`;
+  } else {
+    const hint = lazySource
+      ? t('image.error.thumbnailFailed')
+      : (source ? t('image.placeholder.click') : t('image.placeholder.afterReceive'));
+    imageTag = `<div class="image-placeholder" ${openAttr}><span class="ico">${icon('image', 30)}</span><small>${escapeHtml(hint)}</small></div>`;
+  }
   return `
     <div class="image-msg" data-image-transfer="${escapeHtml(message.transferId || '')}" data-image-status="${escapeHtml(status.state)}">
       <div class="image-card ${status.error ? 'error' : ''}" ${openAttr}>
@@ -96,16 +193,33 @@ function updateImageCards(transfer) {
     }
     const meta = node.querySelector('[data-image-meta]');
     if (meta) meta.textContent = `${formatBytes(Number(message.size) || transfer.totalBytes || 0)} · ${status.label}`;
-    const image = node.querySelector('img[data-image-open]');
-    if (image && !image.getAttribute('src') && message.thumb) image.src = message.thumb;
-    if (status.state === 'done' && imagePath(message)) {
+    const source = imagePath(message) || '';
+    const thumb = typeof message.thumb === 'string' ? message.thumb : '';
+    const cached = source ? thumbnailCache.get(source) || '' : '';
+    let image = node.querySelector('img[data-image-open], img[data-image-thumb]');
+    if (status.state === 'done' && source) {
       node.querySelector('.image-card')?.setAttribute('data-image-open', '1');
-      const placeholder = node.querySelector('.image-placeholder');
-      if (placeholder) {
-        placeholder.setAttribute('data-image-open', '1');
-        const hint = placeholder.querySelector('small');
-        if (hint) hint.textContent = t('image.placeholder.click');
+      if (!image && !thumbnailFailed.has(source)) {
+        const placeholder = node.querySelector('.image-placeholder');
+        if (placeholder) {
+          image = document.createElement('img');
+          image.alt = message.name || t('common.image');
+          image.loading = 'lazy';
+          image.dataset.imageOpen = '1';
+          image.dataset.imageThumb = source;
+          image.className = 'image-thumb-lazy';
+          placeholder.replaceWith(image);
+        }
       }
+      if (image) {
+        image.setAttribute('data-image-open', '1');
+        image.dataset.imageThumb = source;
+      }
+    }
+    if (image) {
+      const displayThumb = thumb || cached;
+      if (displayThumb) applyImageThumbnail(image, displayThumb);
+      else if (image.dataset.imageThumb) hydrateImageThumbnails(node);
     }
   }
 }
@@ -189,12 +303,14 @@ async function openImageLightbox(message) {
   if (!message || state.modal) return;
   const source = imagePath(message);
   const thumb = typeof message.thumb === 'string' ? message.thumb : '';
+  const cachedThumb = source ? thumbnailCache.get(source) || '' : '';
+  const initialThumb = thumb || cachedThumb;
   const status = imageStatus(message);
   if (message.direction === 'in' && status.state !== 'done' && !message.localPath) {
     toast(t(status.state === 'error' ? 'image.error.cannotOpenOriginal' : 'image.error.originalReceiving'), 'info');
     return;
   }
-  if (!source && !thumb) {
+  if (!source && !initialThumb) {
     toast(t('image.error.incomplete'), 'warn');
     return;
   }
@@ -205,7 +321,7 @@ async function openImageLightbox(message) {
       <button class="lightbox-close" data-close-modal title="${t('common.close')}">${icon('x', 20)}</button>
       <button class="lightbox-zoom" data-lightbox-zoom>${t('image.lightbox.actualSize')}</button>
       <div class="lightbox-frame" data-lightbox-frame>
-        <img id="lightboxImage" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" />
+        <img id="lightboxImage" src="${escapeHtml(initialThumb)}" alt="${escapeHtml(title)}" />
         <div class="lightbox-caption">
           <span>${escapeHtml(title)}</span>
           <span class="mono">${formatBytes(message.size || 0)}</span>
@@ -404,4 +520,4 @@ async function handleImagePaste(event) {
   }
 }
 
-export { imagePath, imageStatus, imageMessageHtml, updateImageCards, closeImageMenu, saveImageMessage, openImageMenu, openImageLightbox, blobToDataUrl, createImageThumbnail, openImagePreview, chooseImageForActive, handleImagePaste };
+export { imagePath, imageStatus, imageMessageHtml, updateImageCards, hydrateImageThumbnails, closeImageMenu, saveImageMessage, openImageMenu, openImageLightbox, blobToDataUrl, createImageThumbnail, openImagePreview, chooseImageForActive, handleImagePaste };

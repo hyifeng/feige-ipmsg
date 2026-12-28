@@ -1,17 +1,22 @@
 package io.github.spirithuang.feige
 
+import android.Manifest
+import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 
 object FeigeNotifications {
   const val CHANNEL_BACKGROUND = "feige_background"
@@ -22,6 +27,96 @@ object FeigeNotifications {
   private val LEGACY_CHANNEL_MESSAGES = listOf("feige_messages", "feige_messages_v2")
   private const val TYPE_MESSAGE = 1
   private const val TYPE_TRANSFER = 2
+
+  data class Status(
+    val permissionGranted: Boolean,
+    val enabled: Boolean,
+    val channelExists: Boolean,
+    val soundEnabled: Boolean,
+    val vibrateEnabled: Boolean,
+    val importance: Int
+  )
+
+  fun status(context: Context): Status {
+    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+    val permissionGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.POST_NOTIFICATIONS
+      ) == PackageManager.PERMISSION_GRANTED
+    } else {
+      true
+    }
+    val enabled = manager?.areNotificationsEnabled() ?: true
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || manager == null) {
+      return Status(
+        permissionGranted = permissionGranted,
+        enabled = enabled,
+        channelExists = true,
+        soundEnabled = enabled,
+        vibrateEnabled = enabled,
+        importance = NotificationManager.IMPORTANCE_HIGH
+      )
+    }
+    val channel = manager.getNotificationChannel(CHANNEL_MESSAGES)
+    val exists = channel != null
+    val importance = channel?.importance ?: NotificationManager.IMPORTANCE_NONE
+    val soundEnabled = exists &&
+      importance >= NotificationManager.IMPORTANCE_DEFAULT &&
+      channel?.sound != null
+    val vibrateEnabled = exists &&
+      importance >= NotificationManager.IMPORTANCE_DEFAULT &&
+      channel?.shouldVibrate() == true
+    return Status(
+      permissionGranted = permissionGranted,
+      enabled = enabled,
+      channelExists = exists,
+      soundEnabled = soundEnabled,
+      vibrateEnabled = vibrateEnabled,
+      importance = importance
+    )
+  }
+
+  fun openSettings(context: Context, activity: Activity?): Boolean {
+    ensureChannels(context)
+    val packageName = context.packageName
+    val candidates = mutableListOf<Intent>()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      candidates.add(
+        Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).apply {
+          putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+          putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL_MESSAGES)
+        }
+      )
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      candidates.add(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+          putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        }
+      )
+    }
+    candidates.add(
+      Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.parse("package:$packageName")
+      )
+    )
+    for (intent in candidates) {
+      try {
+        if (activity != null) {
+          activity.startActivity(intent)
+        } else {
+          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+          context.startActivity(intent)
+        }
+        return true
+      } catch (_: Throwable) {
+        // Try the next system settings screen on this device.
+      }
+    }
+    return false
+  }
 
   private fun messageSoundUri(context: Context): Uri {
     return Uri.parse("android.resource://${context.packageName}/${R.raw.notify}")

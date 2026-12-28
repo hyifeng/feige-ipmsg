@@ -727,8 +727,17 @@ export class MobileController extends Emitter {
   async sendImage(peerKey, asset) {
     try {
       const path = fileUriToPath(asset.uri);
+      let thumb = typeof asset.thumb === 'string' ? asset.thumb : '';
+      if (!thumb) {
+        try {
+          thumb = await FeigeNative.createImageThumbnail(path, 420);
+        } catch {
+          thumb = '';
+        }
+      }
       await this._requireNode().sendImage(peerKey, path, {
         name: asset.fileName || files.basename(path),
+        thumb: typeof thumb === 'string' ? thumb : '',
       });
       this._set({ lastError: '' });
       return true;

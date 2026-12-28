@@ -21,6 +21,50 @@ import { VerifyModal } from './src/ui/VerifyModal';
 
 const BG_PROMPT_KEY = 'feige:bg-battery-prompted';
 
+function promptNotificationSettings() {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    FeigeNative.getNotificationStatus()
+      .then((status) => {
+        if (!status) {
+          finish();
+          return;
+        }
+        const needsAttention = !status.permissionGranted || !status.enabled || !status.soundEnabled;
+        if (!needsAttention) {
+          finish();
+          return;
+        }
+        const soundOff = status.enabled && !status.soundEnabled;
+        const title = soundOff ? '开启通知响铃' : '开启消息通知';
+        const message = soundOff
+          ? '飞鸽的“消息通知”当前为静音或低优先级，后台收到消息时不会响铃。请在系统通知设置中开启响铃。'
+          : '飞鸽的通知当前未开启，后台收到消息时不会提醒。请在系统设置中允许通知。';
+        Alert.alert(
+          title,
+          message,
+          [
+            { text: '暂不', style: 'cancel', onPress: finish },
+            {
+              text: '去设置',
+              onPress: () => {
+                FeigeNative.openNotificationSettings().catch(() => {});
+                finish();
+              },
+            },
+          ],
+          { cancelable: true, onDismiss: finish }
+        );
+      })
+      .catch(finish);
+  });
+}
+
 function LoadingScreen({ theme }) {
   const c = theme.colors;
   return (
@@ -91,6 +135,10 @@ export default function App() {
         }
       }
       if (cancelled) return;
+      if (Platform.OS === 'android') {
+        await promptNotificationSettings().catch(() => {});
+        if (cancelled) return;
+      }
       try {
         const ignoring = await FeigeNative.isIgnoringBatteryOptimizations();
         if (cancelled || ignoring) return;

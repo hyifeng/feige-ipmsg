@@ -2,6 +2,10 @@ package io.github.spirithuang.feige
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -19,6 +23,7 @@ import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.jstasks.HeadlessJsTaskConfig
 import com.facebook.react.jstasks.HeadlessJsTaskContext
 import com.facebook.react.modules.core.DeviceEventManagerModule
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.RandomAccessFile
 import java.net.DatagramPacket
@@ -741,6 +746,182 @@ class FeigeNativeModule(reactContext: ReactApplicationContext) : ReactContextBas
       promise.resolve(true)
     } catch (error: Throwable) {
       promise.reject("E_NOTIFY", error.message ?: "Unable to cancel notification", error)
+    }
+  }
+
+  @ReactMethod
+  fun getNotificationStatus(promise: Promise) {
+    try {
+      val context = reactApplicationContext.applicationContext
+      FeigeNotifications.ensureChannels(context)
+      val status = FeigeNotifications.status(context)
+      val result = Arguments.createMap().apply {
+        putBoolean("permissionGranted", status.permissionGranted)
+        putBoolean("enabled", status.enabled)
+        putBoolean("channelExists", status.channelExists)
+        putBoolean("soundEnabled", status.soundEnabled)
+        putBoolean("vibrateEnabled", status.vibrateEnabled)
+        putInt("importance", status.importance)
+      }
+      promise.resolve(result)
+    } catch (error: Throwable) {
+      promise.reject("E_NOTIFY_STATUS", error.message ?: "Unable to read notification status", error)
+    }
+  }
+
+  @ReactMethod
+  fun openNotificationSettings(promise: Promise) {
+    try {
+      val context = reactApplicationContext.applicationContext
+      FeigeNotifications.ensureChannels(context)
+      val activity = currentActivity
+      UiThreadUtil.runOnUiThread {
+        try {
+          val opened = FeigeNotifications.openSettings(context, activity)
+          if (opened) {
+            promise.resolve(true)
+          } else {
+            promise.reject("E_NOTIFY_SETTINGS", "Unable to open notification settings")
+          }
+        } catch (error: Throwable) {
+          promise.reject(
+            "E_NOTIFY_SETTINGS",
+            error.message ?: "Unable to open notification settings",
+            error
+          )
+        }
+      }
+    } catch (error: Throwable) {
+      promise.reject("E_NOTIFY_SETTINGS", error.message ?: "Unable to open notification settings", error)
+    }
+  }
+
+  private fun openImageStream(path: String): java.io.InputStream? {
+    val context = reactApplicationContext.applicationContext
+    if (path.startsWith("content://")) {
+      return try {
+        context.contentResolver.openInputStream(Uri.parse(path))
+      } catch (_: Throwable) {
+        null
+      }
+    }
+    val filePath = if (path.startsWith("file://")) Uri.parse(path).path ?: path else path
+    val file = File(filePath)
+    if (!file.isFile) return null
+    return try {
+      file.inputStream()
+    } catch (_: Throwable) {
+      null
+    }
+  }
+
+  private fun imageExifOrientation(path: String): Int {
+    val context = reactApplicationContext.applicationContext
+    try {
+      if (path.startsWith("content://")) {
+        context.contentResolver.openInputStream(Uri.parse(path))?.use { stream ->
+          return ExifInterface(stream).getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_NORMAL
+          )
+        }
+      } else {
+        val filePath = if (path.startsWith("file://")) Uri.parse(path).path ?: path else path
+        val file = File(filePath)
+        if (file.isFile) {
+          return ExifInterface(file.absolutePath).getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_NORMAL
+          )
+        }
+      }
+    } catch (_: Throwable) {
+      // EXIF is optional; fall back to the decoded bitmap as-is.
+    }
+    return ExifInterface.ORIENTATION_NORMAL
+  }
+
+  @ReactMethod
+  fun createImageThumbnail(path: String, maxSize: Int, promise: Promise) {
+    try {
+      val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+      openImageStream(path)?.use { stream ->
+        BitmapFactory.decodeStream(stream, null, bounds)
+      }
+      if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+        promise.resolve("")
+        return
+      }
+      val target = if (maxSize in 64..1024) maxSize else 420
+      val longest = maxOf(bounds.outWidth, bounds.outHeight)
+      var sample = 1
+      while (longest / (sample * 2) >= target) sample *= 2
+      val options = BitmapFactory.Options().apply { inSampleSize = sample }
+      val decoded = openImageStream(path)?.use { stream ->
+        BitmapFactory.decodeStream(stream, null, options)
+      }
+      if (decoded == null) {
+        promise.resolve("")
+        return
+      }
+      var bitmap: Bitmap = decoded
+      val orientation = imageExifOrientation(path)
+      val matrix = Matrix()
+      when (orientation) {
+        ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+        ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+        ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+        ExifInterface.ORIENTATION_TRANSPOSE -> {
+          matrix.postRotate(90f)
+          matrix.postScale(-1f, 1f)
+        }
+        ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+        ExifInterface.ORIENTATION_TRANSVERSE -> {
+          matrix.postRotate(270f)
+          matrix.postScale(-1f, 1f)
+        }
+        ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+      }
+      if (!matrix.isIdentity) {
+        val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        if (rotated !== bitmap) {
+          bitmap = rotated
+        }
+      }
+      val currentLongest = maxOf(bitmap.width, bitmap.height)
+      if (currentLongest > target) {
+        val scale = target.toFloat() / currentLongest.toFloat()
+        val width = maxOf(1, Math.round(bitmap.width * scale))
+        val height = maxOf(1, Math.round(bitmap.height * scale))
+        bitmap = Bitmap.createScaledBitmap(bitmap, width, height, true)
+      }
+
+      var current = bitmap
+      var quality = 72
+      var result = ""
+      val prefix = "data:image/jpeg;base64,"
+      val maxChars = 28000
+      for (attempt in 0 until 6) {
+        val output = ByteArrayOutputStream()
+        current.compress(Bitmap.CompressFormat.JPEG, quality, output)
+        val encoded = prefix + Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)
+        if (encoded.length <= maxChars) {
+          result = encoded
+          break
+        }
+        if (quality > 44) {
+          quality -= 12
+        } else {
+          val nextWidth = maxOf(1, Math.round(current.width * 0.75f))
+          val nextHeight = maxOf(1, Math.round(current.height * 0.75f))
+          if (nextWidth == current.width && nextHeight == current.height) break
+          current = Bitmap.createScaledBitmap(current, nextWidth, nextHeight, true)
+          quality = 60
+        }
+      }
+      promise.resolve(result)
+    } catch (_: Throwable) {
+      promise.resolve("")
     }
   }
 

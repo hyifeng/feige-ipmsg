@@ -3,7 +3,7 @@ import { dayKey, dayLabel, escapeHtml, formatTime, linkify } from '../core/forma
 import { icon } from '../core/icons.js';
 import { toast } from '../core/notifications.js';
 import { dom, state } from '../core/state.js';
-import { imageMessageHtml } from './images.js';
+import { hydrateImageThumbnails, imageMessageHtml } from './images.js';
 import { fileMessageHtml } from './transfers.js';
 
 function conversation(peerKey) {
@@ -120,6 +120,7 @@ function appendMessageToDom(message, forceScroll = true) {
   const node = wrapper.firstElementChild;
   if (!node) return;
   box.appendChild(node);
+  hydrateImageThumbnails(node);
   if (forceScroll || nearBottom) box.scrollTop = box.scrollHeight;
 }
 
@@ -130,7 +131,10 @@ function refreshMessageNode(message) {
   const wrapper = document.createElement('div');
   wrapper.innerHTML = messageHtml(message);
   const node = wrapper.firstElementChild;
-  if (node) row.replaceWith(node);
+  if (node) {
+    row.replaceWith(node);
+    hydrateImageThumbnails(node);
+  }
 }
 
 function refreshMessagesByTransfer(transferId) {
@@ -197,6 +201,7 @@ function renderMessages(forceScroll = false, options = {}) {
     chunks.push(messageHtml(message));
   }
   box.innerHTML = chunks.join('');
+  hydrateImageThumbnails(box);
   if (forceScroll || nearBottom) {
     scrollToBottom(box, !!options.instant);
   }

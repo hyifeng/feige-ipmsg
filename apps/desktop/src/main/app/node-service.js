@@ -4,6 +4,7 @@ const os = require('node:os');
 
 const { FeigeNode } = require('../network');
 const { emit, selfInfo, contactInfo, decorateContact, friendlyNetworkError } = require('./info');
+const { createImageThumbnail } = require('./image-thumbnail');
 const { notify } = require('./shell');
 const { t, secureReasonText } = require('../i18n');
 const {
@@ -133,6 +134,20 @@ class NodeService {
             ctx.history.patch(transfer.peerKey, imageId, patch)
               .catch((error) => console.error('[feige] 更新图片状态失败', error));
             emit(ctx, 'image-update', { peerKey: transfer.peerKey, messageId: imageId, patch });
+            const incomingOffer = transfer.direction === 'in' && current.incomingOffers
+              ? current.incomingOffers.get(transfer.id)
+              : null;
+            const senderThumb = incomingOffer && typeof incomingOffer.thumb === 'string'
+              ? incomingOffer.thumb
+              : '';
+            if (transfer.status === 'done' && transfer.direction === 'in' && patch.localPath && !senderThumb) {
+              createImageThumbnail(patch.localPath).then((thumb) => {
+                if (!thumb) return;
+                ctx.history.patch(transfer.peerKey, imageId, { thumb })
+                  .catch((error) => console.error('[feige] 更新图片缩略图失败', error));
+                emit(ctx, 'image-update', { peerKey: transfer.peerKey, messageId: imageId, patch: { thumb } });
+              }).catch(() => {});
+            }
           } else {
             ctx.history.patch(transfer.peerKey, transferMessageId(transfer), {
               fileState: fileStateFromTransfer(transfer),

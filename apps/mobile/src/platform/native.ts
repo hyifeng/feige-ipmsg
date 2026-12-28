@@ -62,6 +62,17 @@ export const FeigeNative = {
   cancelNotification: (peerKey) => (
     Native.cancelNotification ? Native.cancelNotification(peerKey) : Promise.resolve(false)
   ),
+  getNotificationStatus: () => (
+    Native.getNotificationStatus ? Native.getNotificationStatus() : Promise.resolve(null)
+  ),
+  openNotificationSettings: () => (
+    Native.openNotificationSettings ? Native.openNotificationSettings() : Promise.resolve(false)
+  ),
+  createImageThumbnail: (path, maxSize = 420) => (
+    Native.createImageThumbnail
+      ? Native.createImageThumbnail(path, maxSize)
+      : Promise.resolve('')
+  ),
   isIgnoringBatteryOptimizations: () => (
     Native.isIgnoringBatteryOptimizations
       ? Native.isIgnoringBatteryOptimizations()

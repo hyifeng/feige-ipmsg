@@ -1,10 +1,11 @@
 // @ts-nocheck
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text,
+  Alert, AppState, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text,
   TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { FeigeNative } from '../platform/native';
 import { Icon } from './Icon';
 import { Avatar, Backdrop, GhostButton, IconButton, Toggle } from './Ui';
 import { fonts, useTheme } from './theme';
@@ -144,7 +145,42 @@ export function SettingsScreen({ state, controller, onBack }) {
   const [newPass, setNewPass] = useState('');
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [notifyStatus, setNotifyStatus] = useState(null);
   const noticeTimer = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    const refreshNotifyStatus = async () => {
+      try {
+        const status = await FeigeNative.getNotificationStatus();
+        if (active) setNotifyStatus(status || null);
+      } catch {
+        if (active) setNotifyStatus(null);
+      }
+    };
+    refreshNotifyStatus();
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active') refreshNotifyStatus();
+    });
+    return () => {
+      active = false;
+      if (subscription && subscription.remove) subscription.remove();
+    };
+  }, []);
+
+  const notifyHealthy = !!(
+    notifyStatus
+    && notifyStatus.permissionGranted
+    && notifyStatus.enabled
+    && notifyStatus.soundEnabled
+  );
+  const notifyLabel = !notifyStatus
+    ? '检查中…'
+    : (!notifyStatus.permissionGranted || !notifyStatus.enabled)
+      ? '未开启 · 去开启'
+      : !notifyStatus.soundEnabled
+        ? '已静音 · 去开启响铃'
+        : '已开启';
 
   const showNotice = (tone, message) => {
     setNotice({ tone, message });
@@ -280,6 +316,32 @@ export function SettingsScreen({ state, controller, onBack }) {
               <Text style={[styles.themeHint, { color: c.faint }]}>
                 深色与浅色使用同一套布局与语义色，切换后立即生效。
               </Text>
+            </View>
+
+            <View style={[styles.card, { backgroundColor: c.card, borderColor: c.cardBorder }]}>
+              <Text style={[styles.cardLabel, { color: c.muted }]}>通知与提醒</Text>
+              <TouchableOpacity
+                activeOpacity={0.75}
+                onPress={() => {
+                  FeigeNative.openNotificationSettings().catch(() => {});
+                }}
+                style={styles.notifyRow}
+              >
+                <View style={styles.notifyText}>
+                  <Text style={[styles.rowLabel, { color: c.text2 }]}>系统通知</Text>
+                  <Text style={[styles.rowHint, { color: c.faint }]}>
+                    后台收到消息时响铃提醒；若未响铃，可在这里打开系统通知设置。
+                  </Text>
+                </View>
+                <Text style={[
+                  styles.notifyStatus,
+                  { color: !notifyStatus ? c.muted : notifyHealthy ? c.jade : c.terracotta },
+                ]}
+                >
+                  {notifyLabel}
+                </Text>
+                <Icon name="arrow-right" size={15} color={c.faint} />
+              </TouchableOpacity>
             </View>
 
             <View style={[styles.card, { backgroundColor: c.card, borderColor: c.cardBorder }]}>
@@ -461,6 +523,15 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   cardLabelHint: { fontSize: 9.5, marginBottom: 8 },
+  notifyRow: {
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 4,
+  },
+  notifyText: { flex: 1, minWidth: 0 },
+  notifyStatus: { fontSize: 10.5, fontWeight: '600' },
   segment: {
     flexDirection: 'row',
     gap: 3,

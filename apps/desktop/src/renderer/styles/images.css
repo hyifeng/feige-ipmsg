@@ -43,6 +43,12 @@
   object-fit: contain;
 }
 
+.image-card img.image-thumb-lazy:not([src]) {
+  width: 250px;
+  height: 170px;
+  background: var(--surface);
+}
+
 .image-placeholder {
   display: flex;
   width: 250px;

@@ -1,7 +1,7 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert, FlatList, Image, KeyboardAvoidingView, Modal, Platform,
+  Alert, FlatList, Image, KeyboardAvoidingView, Platform,
   StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -9,6 +9,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { ImagePlaceholderArt } from './Art';
 import { Icon } from './Icon';
+import { ImageViewer } from './ImageViewer';
 import {
   Avatar, Backdrop, BottomSheet, GhostButton, IconButton, PrimaryButton, SealBadge,
 } from './Ui';
@@ -732,24 +733,11 @@ export function ChatScreen({ state, controller, peerKey }) {
           </View>
         </BottomSheet>
 
-        <Modal
+        <ImageViewer
           visible={!!previewUri}
-          transparent
-          animationType="fade"
-          statusBarTranslucent
-          onRequestClose={() => setPreviewUri('')}
-        >
-          <View style={styles.previewMask}>
-            <Image source={{ uri: previewUri }} style={styles.previewImage} resizeMode="contain" />
-            <TouchableOpacity
-              style={styles.previewClose}
-              onPress={() => setPreviewUri('')}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <Icon name="close" size={20} color="#fff" />
-            </TouchableOpacity>
-          </View>
-        </Modal>
+          uri={previewUri}
+          onClose={() => setPreviewUri('')}
+        />
       </KeyboardAvoidingView>
     </Backdrop>
   );
@@ -1028,22 +1016,4 @@ const styles = StyleSheet.create({
   },
   linkPillText: { fontSize: 10, fontWeight: '600' },
   sheetNote: { marginTop: 10, fontSize: 9.5, textAlign: 'center', letterSpacing: 0.2 },
-  previewMask: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.92)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  previewImage: { width: '100%', height: '82%' },
-  previewClose: {
-    position: 'absolute',
-    top: 44,
-    right: 20,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

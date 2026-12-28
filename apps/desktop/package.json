@@ -29,6 +29,7 @@
     "appId": "io.github.spirithuang.feige",
     "productName": "飞鸽",
     "executableName": "feige",
+    "electronVersion": "45.0.0",
     "copyright": "Copyright © 2026 SpiritHuang",
     "directories": {
       "output": "../../dist"

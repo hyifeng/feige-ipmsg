@@ -10,6 +10,7 @@ const {
   MAX_IMAGE_BYTES,
   MAX_READ_IMAGE_BYTES,
 } = require('../config');
+const { createImageThumbnail } = require('../image-thumbnail');
 
 function ensureImageExt(filePath) {
   const extension = path.extname(filePath).slice(1).toLowerCase();
@@ -96,6 +97,10 @@ function registerImageIpc(ctx) {
     if (!stat.isFile() || stat.size > MAX_READ_IMAGE_BYTES) throw new Error(t('main.error.imageMissingOrTooLarge'));
     return `data:${IMAGE_MIME[extension]};base64,${(await fs.promises.readFile(filePath)).toString('base64')}`;
   });
+
+  ipcMain.handle('feige:image-thumbnail', async (_event, target) => (
+    createImageThumbnail(String(target || ''))
+  ));
 
   ipcMain.handle('feige:save-file-copy', async (_event, payload = {}) => {
     const source = String(payload.path || '');

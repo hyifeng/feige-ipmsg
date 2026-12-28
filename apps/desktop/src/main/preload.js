@@ -59,6 +59,7 @@ contextBridge.exposeInMainWorld('feige', {
   savePastedImage: (payload) => invoke('feige:save-pasted-image', payload),
   sendImage: (payload) => invoke('feige:send-image', payload),
   readImage: (target) => invoke('feige:read-image', target),
+  imageThumbnail: (target) => invoke('feige:image-thumbnail', target),
   saveFileCopy: (payload) => invoke('feige:save-file-copy', payload),
 
   openPath: (target) => invoke('feige:open-path', target),
